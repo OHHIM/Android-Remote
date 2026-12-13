@@ -134,19 +134,49 @@ object Tokens {
     /** Corner radius of dialogs, the dropdown menu and Settings cards. */
     val SurfaceCorner: Dp = 0.dp
 
+    // ---- Grid (reference px) ----------------------------------------------------------------
+    // The buttons share one side margin and one gap, so their edges line up down the screen.
+
+    /** Space between the screen's left and right edges and the outermost buttons. */
+    const val SideMargin = 63f
+
+    /** Gap between buttons that sit side by side as a group (pill and dropdown, mute and the volume pair). */
+    const val GroupGap = 8f
+
+    /** Height of every button in the top row (settings, device pill, dropdown, power). */
+    const val TopRowHeight = 106f
+
+    /** Top edge of the top row. */
+    const val TopRowTop = 158f
+
+    /** Height of back, home and mic. */
+    const val BottomRow1Height = 210f
+
+    /** Top edge of back, home and mic. */
+    const val BottomRow1Top = 1866f
+
+    /** Height of mute, vol- and vol+. */
+    const val BottomRow2Height = 147f
+
+    /** Top edge of mute, vol- and vol+. */
+    const val BottomRow2Top = 2160f
+
+    /** Width of back, mic and mute, so the left and right columns line up. */
+    const val SideColumnWidth = 210f
+
     // ---- Top row (reference px) ------------------------------------------------------------
 
     /** Settings (gear) button bounds, where Google's remote has its close X. */
-    val SettingsButton = RefRect(left = 53f, top = 158f, width = 84f, height = 106f)
+    val SettingsButton = RefRect(left = SideMargin, top = TopRowTop, width = TopRowHeight, height = TopRowHeight)
 
     /** Device pill bounds (TV icon + name). */
-    val DevicePill = RefRect(left = 274f, top = 153f, width = 405f, height = 105f)
+    val DevicePill = RefRect(left = 274f, top = TopRowTop, width = 405f, height = TopRowHeight)
 
-    /** Dropdown (chevron) button bounds. The 5 px gap to the pill comes from these two rects. */
-    val DropdownButton = RefRect(left = 684f, top = 153f, width = 126f, height = 105f)
+    /** Dropdown (chevron) button bounds. It sits [GroupGap] right of the pill; pill and dropdown together stay centred. */
+    val DropdownButton = RefRect(left = DevicePill.right + GroupGap, top = TopRowTop, width = RefWidthPx - DevicePill.left - DevicePill.right - GroupGap, height = TopRowHeight)
 
     /** Power button bounds. */
-    val PowerButton = RefRect(left = 937f, top = 158f, width = 106f, height = 106f)
+    val PowerButton = RefRect(left = RefWidthPx - SideMargin - TopRowHeight, top = TopRowTop, width = TopRowHeight, height = TopRowHeight)
 
     /** Horizontal centre of the TV icon inside the pill, measured from the pill's left edge. */
     const val PillIconCenterX = 69f
@@ -172,7 +202,7 @@ object Tokens {
     const val DpadCenterYFraction = 0.443f
 
     /** Width of the D-pad's outer edge and of the ring around the centre button. */
-    const val DpadStrokeWidth = 6f
+    const val DpadStrokeWidth = 3f
 
     /** Diameter of the centre OK button, including its ring. */
     const val DpadCenterDiameter = 366f
@@ -194,22 +224,26 @@ object Tokens {
     // (RefHeightPx - top) matters, so they stay put on taller or shorter phones.
 
     /** Back button bounds. */
-    val BackButton = RefRect(left = 63f, top = 1866f, width = 210f, height = 210f)
+    val BackButton = RefRect(left = SideMargin, top = BottomRow1Top, width = SideColumnWidth, height = BottomRow1Height)
 
     /** Home button bounds. */
-    val HomeButton = RefRect(left = 374f, top = 1845f, width = 336f, height = 252f)
+    val HomeButton = RefRect(left = (RefWidthPx - 336f) / 2f, top = BottomRow1Top, width = 336f, height = BottomRow1Height)
 
     /** Mic button bounds. */
-    val MicButton = RefRect(left = 811f, top = 1866f, width = 210f, height = 210f)
+    val MicButton = RefRect(left = RefWidthPx - SideMargin - SideColumnWidth, top = BottomRow1Top, width = SideColumnWidth, height = BottomRow1Height)
 
     /** Mute button bounds. */
-    val MuteButton = RefRect(left = 63f, top = 2160f, width = 189f, height = 147f)
+    val MuteButton = RefRect(left = SideMargin, top = BottomRow2Top, width = SideColumnWidth, height = BottomRow2Height)
+
+    /** Width of vol- and vol+: they split the space right of mute equally. */
+    private val VolumeButtonWidth: Float
+        get() = (RefWidthPx - 2 * SideMargin - SideColumnWidth - 2 * GroupGap) / 2f
 
     /** Vol- button bounds. */
-    val VolDownButton = RefRect(left = 315f, top = 2160f, width = 347f, height = 147f)
+    val VolDownButton = RefRect(left = MuteButton.right + GroupGap, top = BottomRow2Top, width = VolumeButtonWidth, height = BottomRow2Height)
 
     /** Vol+ button bounds. */
-    val VolUpButton = RefRect(left = 673f, top = 2160f, width = 348f, height = 147f)
+    val VolUpButton = RefRect(left = VolDownButton.right + GroupGap, top = BottomRow2Top, width = VolumeButtonWidth, height = BottomRow2Height)
 
     /** Smallest gap kept between the lowest button and the navigation bar on phones with a tall nav bar. */
     const val BottomMinGapAboveNavBar = 16f
@@ -217,10 +251,10 @@ object Tokens {
     // ---- Buttons and icons (reference px) --------------------------------------------------
 
     /** Width of the thin edge drawn around every button. 0 hides it. */
-    const val ButtonStrokeWidth = 3f
+    const val ButtonStrokeWidth = 1.5f
 
     /** Settings gear icon size. */
-    const val IconSettings = 66f
+    const val IconSettings = 64f
 
     /** TV icon size in the device pill. */
     const val IconTv = 53f
@@ -229,7 +263,7 @@ object Tokens {
     const val IconChevron = 63f
 
     /** Sideways shift of the dropdown chevron from the middle of its button. Negative = left. */
-    const val IconChevronOffsetX = -5f
+    const val IconChevronOffsetX = 0f
 
     /** Power icon size. */
     const val IconPower = 64f
