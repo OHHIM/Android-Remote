@@ -121,7 +121,7 @@ val RemoteButtons: List<RemoteButtonSpec> = listOf(
     ),
     RemoteButtonSpec(
         icon = Icons.PlayPause, label = R.string.cd_play_pause, bounds = Tokens.PlayPauseButton, anchor = Anchor.Bottom,
-        action = ButtonAction.Key(KeyCodes.MEDIA_PLAY_PAUSE),
+        action = ButtonAction.Key(KeyCodes.MEDIA_PLAY_PAUSE), iconSize = Tokens.IconPlayPause,
     ),
     RemoteButtonSpec(
         icon = Icons.VolumeOff, label = R.string.cd_mute, bounds = Tokens.MuteButton, anchor = Anchor.Bottom,

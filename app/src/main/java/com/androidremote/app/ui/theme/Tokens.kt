@@ -293,6 +293,9 @@ object Tokens {
     /** Icon size on back, home, play/pause, vol- and vol+. */
     const val IconBottom = 84.5f
 
+    /** Play/Pause icon size. Its glyph is short, so it is drawn larger to look the same weight. */
+    const val IconPlayPause = 110f
+
     /** Mute icon size. */
     const val IconMute = 63.5f
 
