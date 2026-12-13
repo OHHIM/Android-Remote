@@ -32,14 +32,16 @@ import com.androidremote.app.ui.remote.rememberHapticTick
 import com.androidremote.app.ui.remote.toKeyDirection
 import com.androidremote.app.ui.settings.SettingsScreen
 import com.androidremote.app.ui.theme.Tokens
+import com.androidremote.app.update.Updater
 import kotlinx.coroutines.delay
 
 private enum class Screen { Remote, Settings }
 
 /** Root of the UI: switches between the remote and Settings, hosts the dialogs and maps button presses to actions. */
 @Composable
-fun AppRoot(controller: RemoteController, onClose: () -> Unit) {
+fun AppRoot(controller: RemoteController, updater: Updater, onClose: () -> Unit) {
     val state by controller.state.collectAsState()
+    val update by updater.state.collectAsState()
     val log by controller.log.lines.collectAsState()
     var screen by rememberSaveable { mutableStateOf(Screen.Remote) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -138,6 +140,8 @@ fun AppRoot(controller: RemoteController, onClose: () -> Unit) {
                 onSetMac = controller::setMac,
                 onRepair = { pairing = PairingTarget(host = it.host) },
                 onForget = controller::forget,
+                update = update,
+                onCheckForUpdates = { updater.check(installWhenReady = true) },
                 log = log,
             )
         }

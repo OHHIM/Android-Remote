@@ -51,6 +51,8 @@ import com.androidremote.app.data.Settings
 import com.androidremote.app.ui.DebugReport
 import com.androidremote.app.ui.icons.Icons
 import com.androidremote.app.ui.theme.Tokens
+import com.androidremote.app.update.UpdateState
+import com.androidremote.app.update.UpdateStatus
 
 /**
  * Settings: paired TVs (Wake-on-LAN MAC, re-pair, forget), haptics, screen and volume-key
@@ -65,6 +67,8 @@ fun SettingsScreen(
     onSetMac: (PairedDevice, String) -> Boolean,
     onRepair: (PairedDevice) -> Unit,
     onForget: (PairedDevice) -> Unit,
+    update: UpdateState,
+    onCheckForUpdates: () -> Unit,
     log: List<String> = emptyList(),
 ) {
     BackHandler(onBack = onBack)
@@ -144,6 +148,23 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = Tokens.TextSecondary,
             )
+        }
+
+        SectionTitle(stringResource(R.string.settings_updates))
+        Card {
+            SwitchRow(stringResource(R.string.settings_auto_update), settings.autoUpdate) { on ->
+                onSettingsChange { it.copy(autoUpdate = on) }
+            }
+            Text(
+                stringResource(R.string.settings_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                color = Tokens.TextPrimary,
+            )
+            updateStatusText(update)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary) }
+            TextButton(
+                onClick = onCheckForUpdates,
+                enabled = update.status !in setOf(UpdateStatus.Checking, UpdateStatus.Downloading, UpdateStatus.Installing),
+                modifier = Modifier.align(Alignment.End),
+            ) { Text(stringResource(R.string.settings_check_updates)) }
         }
 
         if (BuildConfig.DEBUG) {
@@ -231,6 +252,18 @@ private fun DeviceCard(device: PairedDevice, onSetMac: (String) -> Boolean, onRe
             TextButton(onClick = onForget) { Text(stringResource(R.string.settings_forget), color = Tokens.Error) }
         }
     }
+}
+
+/** One line about the updater, or null when there is nothing to say. */
+@Composable
+private fun updateStatusText(update: UpdateState): String? = when (update.status) {
+    UpdateStatus.Idle -> null
+    UpdateStatus.Checking -> stringResource(R.string.update_checking)
+    UpdateStatus.UpToDate -> stringResource(R.string.update_up_to_date)
+    UpdateStatus.Downloading -> stringResource(R.string.update_downloading, update.available ?: 0)
+    UpdateStatus.Ready -> stringResource(R.string.update_ready, update.available ?: 0)
+    UpdateStatus.Installing -> stringResource(R.string.update_installing, update.available ?: 0)
+    UpdateStatus.Failed -> stringResource(R.string.update_failed)
 }
 
 @Composable

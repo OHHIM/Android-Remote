@@ -10,12 +10,24 @@ Wake-on-LAN.
 
 ## Install
 
-APKs are built by GitHub Actions on every push.
+APKs are built by GitHub Actions on every push. Every push to `main` is also published as a
+GitHub Release (`build-<number>`) with both APKs attached.
 
-1. Open the repository on GitHub in your phone's browser and sign in.
-2. **Actions** → newest **Build** run with a green tick → scroll to **Artifacts**.
-3. Download `android-remote-release` (or `android-remote-debug`), unzip it and open the APK.
-   Android asks once to allow your browser or file manager to install apps.
+1. Open the repository's **Releases** page on your phone and download
+   `android-remote-release.apk` (or `android-remote-debug.apk`) from the newest release.
+   Workflow artifacts under **Actions** work too, but need a GitHub sign-in.
+2. Open the APK. Android asks once to allow your browser or file manager to install apps.
+
+### Automatic updates
+
+After that, the app updates itself. When it opens, it checks the newest GitHub Release,
+downloads a newer build in the background and installs it when you leave the app, so it
+never closes while you are using it. A debug build updates to the next debug build, a
+release build to the next release build. Android may ask you to allow Android Remote to
+install apps, and to confirm the first update; on Android 12 and newer later updates
+usually need no tap. **Settings → Updates** has the switch, the installed version and
+**Check now** (installs straight away). Updates only work between builds signed with the
+same key.
 
 Debug and release share the same app ID, so only one can be installed at a time. Both are
 signed with the debug key in `app/debug.keystore` until you

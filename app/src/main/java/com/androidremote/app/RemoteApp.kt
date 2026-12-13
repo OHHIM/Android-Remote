@@ -10,3 +10,7 @@ class RemoteApp : Application() {
 /** The process-wide [RemoteController], for activities, services, tiles and widgets alike. */
 val Context.remoteController: RemoteController
     get() = (applicationContext as RemoteApp).container.controller
+
+/** The process-wide [com.androidremote.app.update.Updater]. */
+val Context.updater: com.androidremote.app.update.Updater
+    get() = (applicationContext as RemoteApp).container.updater

@@ -6,6 +6,9 @@ plugins {
 
 // Release signing comes from CI secrets (see README). Without them the release
 // build is signed with the debug key so the build still works.
+// The build number: GitHub Actions' run number, or 1 for a local build.
+val buildNumber: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+
 val releaseKeystore: String? = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() && file(it).exists() }
 
 android {
@@ -16,8 +19,9 @@ android {
         applicationId = "com.androidremote.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI's run number, so every build is newer than the last and the updater can tell.
+        versionCode = buildNumber
+        versionName = "1.0.$buildNumber"
     }
 
     signingConfigs {

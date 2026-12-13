@@ -10,6 +10,7 @@ import com.androidremote.app.tv.NetworkMonitor
 import com.androidremote.app.tv.PairingClient
 import com.androidremote.app.tv.RemoteClient
 import com.androidremote.app.ui.theme.Tokens
+import com.androidremote.app.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +35,8 @@ class AppContainer(context: Context) {
         networks = networks,
         diagnostics = Diagnostics(context, certManager, networks),
     )
+
+    val updater = Updater(context.applicationContext, scope)
 
     init {
         // Generating the RSA key takes a moment; do it before the first pairing needs it.

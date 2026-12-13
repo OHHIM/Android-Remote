@@ -18,6 +18,7 @@ import com.androidremote.app.ui.theme.Tokens
 class MainActivity : ComponentActivity() {
 
     private val controller: RemoteController by lazy { remoteController }
+    private val updates by lazy { updater }
     private var lastVolumeKeyAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,7 +32,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             AndroidRemoteTheme {
                 // Used by ButtonAction.Close. The remote shows a Settings button there instead; system back closes the app.
-                AppRoot(controller, onClose = ::finishAndRemoveTask)
+                AppRoot(controller, updates, onClose = ::finishAndRemoveTask)
             }
         }
     }
@@ -39,9 +40,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         controller.acquire()
+        updates.onAppOpened(controller.state.value.settings.autoUpdate)
     }
 
     override fun onStop() {
+        // A downloaded update installs now, so it never closes the app while it is in use.
+        updates.onAppLeft(controller.state.value.settings.autoUpdate)
         controller.release()
         super.onStop()
     }

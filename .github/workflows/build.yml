@@ -4,6 +4,10 @@ on:
   push:
   workflow_dispatch:
 
+# Publishing a GitHub Release (for the in-app updater) needs write access to the repository.
+permissions:
+  contents: write
+
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -69,3 +73,18 @@ jobs:
             app/build/reports/lint-results-*.html
             app/build/reports/tests/
           if-no-files-found: ignore
+
+      # Every push to main becomes a GitHub Release: the app's updater downloads from the
+      # newest one (releases/latest/download/...), which needs no sign-in.
+      - name: Publish release for the updater
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
+          NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/*.apk dist/android-remote-debug.apk
+          cp app/build/outputs/apk/release/*.apk dist/android-remote-release.apk
+          echo "$BUILD" > dist/version.txt
+          gh release create "build-$BUILD" dist/* --title "Build $BUILD" --notes "$NOTES" --target "$GITHUB_SHA" --latest

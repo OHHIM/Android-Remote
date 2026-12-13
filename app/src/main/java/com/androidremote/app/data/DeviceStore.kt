@@ -102,6 +102,8 @@ data class Settings(
     val standbyTipDismissed: Boolean = false,
     /** What the Power button sends to turn the TV off. */
     val powerOffKey: PowerOffKey = PowerOffKey.Power,
+    /** Download new builds when the app opens and install them when it is left. */
+    val autoUpdate: Boolean = true,
 )
 
 data class StoredData(
@@ -157,6 +159,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
             prefs[REFERENCE_OVERLAY] = settings.referenceOverlay
             prefs[STANDBY_TIP_DISMISSED] = settings.standbyTipDismissed
             prefs[POWER_OFF_KEY] = settings.powerOffKey.name
+            prefs[AUTO_UPDATE] = settings.autoUpdate
         }
     }
 
@@ -181,6 +184,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         referenceOverlay = this[REFERENCE_OVERLAY] ?: defaults.referenceOverlay,
         standbyTipDismissed = this[STANDBY_TIP_DISMISSED] ?: defaults.standbyTipDismissed,
         powerOffKey = PowerOffKey.entries.firstOrNull { it.name == this[POWER_OFF_KEY] } ?: defaults.powerOffKey,
+        autoUpdate = this[AUTO_UPDATE] ?: defaults.autoUpdate,
     )
 
     private fun encodeDevices(devices: List<PairedDevice>): String = JSONArray().apply {
@@ -229,5 +233,6 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         val REFERENCE_OVERLAY = booleanPreferencesKey("reference_overlay")
         val STANDBY_TIP_DISMISSED = booleanPreferencesKey("standby_tip_dismissed")
         val POWER_OFF_KEY = stringPreferencesKey("power_off_key")
+        val AUTO_UPDATE = booleanPreferencesKey("auto_update")
     }
 }
