@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Build
 import com.androidremote.app.BuildConfig
+import com.androidremote.app.tv.Trace
+import com.androidremote.app.tv.describe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,8 +24,11 @@ import java.net.URI
 /** Where the updater is. */
 enum class UpdateStatus { Idle, Checking, UpToDate, Downloading, Ready, Installing, Failed }
 
-/** What Settings shows about updates. [available] is the build number of a newer release, if any. */
-data class UpdateState(val status: UpdateStatus = UpdateStatus.Idle, val available: Int? = null)
+/**
+ * What Settings shows about updates. [available] is the build number of a newer release, if any;
+ * [detail] the technical cause of the last failure, or Android's answer to the last install.
+ */
+data class UpdateState(val status: UpdateStatus = UpdateStatus.Idle, val available: Int? = null, val detail: String? = null)
 
 /**
  * Keeps the app up to date from GitHub Releases (see [UpdateSource]).
@@ -34,7 +39,7 @@ data class UpdateState(val status: UpdateStatus = UpdateStatus.Idle, val availab
  * update itself without a prompt on Android 12+; when it still wants the user to confirm (for
  * example the first time), [UpdateReceiver] marks it and the next [onAppOpened] shows the prompt.
  */
-class Updater(private val context: Context, private val scope: CoroutineScope) {
+class Updater(private val context: Context, private val scope: CoroutineScope, private val trace: Trace = {}) {
 
     private val _state = MutableStateFlow(UpdateState())
     val state: StateFlow<UpdateState> = _state.asStateFlow()
@@ -47,6 +52,7 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
 
     /** The app came to the foreground. */
     fun onAppOpened(autoUpdate: Boolean) {
+        trace("Update: app opened (build ${BuildConfig.VERSION_CODE}, auto=$autoUpdate, downloaded=${readyBuild()}, needsConfirm=${prefs.getBoolean(KEY_NEEDS_CONFIRM, false)})")
         if (prefs.getBoolean(KEY_NEEDS_CONFIRM, false) && readyBuild() != null) {
             // Android asked for a confirmation the last time; ask now, while the app is on screen.
             prefs.edit().putBoolean(KEY_NEEDS_CONFIRM, false).apply()
@@ -59,6 +65,7 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
 
     /** The app left the screen. */
     fun onAppLeft(autoUpdate: Boolean) {
+        trace("Update: app left (auto=$autoUpdate, downloaded=${readyBuild()}, status=${_state.value.status})")
         if (autoUpdate) installIfReady()
     }
 
@@ -70,6 +77,7 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
             val outcome = runCatching {
                 val build = UpdateSource.parseBuildNumber(fetchText(UpdateSource.versionUrl()))
                     ?: throw IOException("version.txt is not a build number")
+                trace("Update: newest release is build $build, installed is ${BuildConfig.VERSION_CODE}")
                 if (!UpdateSource.isNewer(build, BuildConfig.VERSION_CODE)) {
                     clearDownloads(keep = null)
                     _state.value = UpdateState(UpdateStatus.UpToDate)
@@ -80,12 +88,16 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
                     _state.value = UpdateState(UpdateStatus.Downloading, build)
                     clearDownloads(keep = null)
                     download(UpdateSource.apkUrl(BuildConfig.DEBUG), apk)
+                    trace("Update: downloaded build $build (${apk.length() / 1024} KB)")
                 }
                 clearDownloads(keep = apk)
                 _state.value = UpdateState(UpdateStatus.Ready, build)
             }
-            if (outcome.isFailure) _state.value = UpdateState(UpdateStatus.Failed)
-            else if (installWhenReady) installIfReady()
+            outcome.exceptionOrNull()?.let { e ->
+                trace("Update: check failed: ${e.describe()}")
+                _state.value = UpdateState(UpdateStatus.Failed, detail = e.describe())
+            }
+            if (outcome.isSuccess && installWhenReady) installIfReady()
         }
     }
 
@@ -94,14 +106,20 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
         val build = readyBuild() ?: return
         if (_state.value.status == UpdateStatus.Installing) return
         _state.value = UpdateState(UpdateStatus.Installing, build)
+        trace("Update: installing build $build")
         scope.launch(Dispatchers.IO) {
             val result = runCatching { install(apkFile(build)) }
-            if (result.isFailure) _state.value = UpdateState(UpdateStatus.Failed, build)
+            result.exceptionOrNull()?.let { e ->
+                trace("Update: install could not start: ${e.describe()}")
+                _state.value = UpdateState(UpdateStatus.Failed, build, e.describe())
+            }
         }
     }
 
     /** Called by [UpdateReceiver] with the installer's answer. */
-    internal fun onInstallResult(status: Int) {
+    internal fun onInstallResult(status: Int, message: String?) {
+        trace("Update: installer answered status $status ($message)")
+        _state.update { it.copy(detail = "Installer status $status: ${message ?: "no message"}") }
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 // Stays "Installing" so leaving the app for the prompt does not start a second install.

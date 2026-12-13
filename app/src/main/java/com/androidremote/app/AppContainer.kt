@@ -40,7 +40,7 @@ class AppContainer(context: Context) {
         diagnostics = Diagnostics(context, certManager, networks),
     )
 
-    val updater = Updater(context.applicationContext, scope)
+    val updater = Updater(context.applicationContext, scope, logcatTrace(controller.log::add))
 
     val live = LiveSession(
         context = context.applicationContext,

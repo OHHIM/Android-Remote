@@ -162,6 +162,7 @@ fun SettingsScreen(
                 color = Tokens.TextPrimary,
             )
             updateStatusText(update)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary) }
+            update.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary) }
             TextButton(
                 onClick = onCheckForUpdates,
                 enabled = update.status !in setOf(UpdateStatus.Checking, UpdateStatus.Downloading, UpdateStatus.Installing),

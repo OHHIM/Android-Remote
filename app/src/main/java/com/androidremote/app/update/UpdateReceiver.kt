@@ -19,7 +19,7 @@ class UpdateReceiver : BroadcastReceiver() {
                 runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
         }
-        context.updater.onInstallResult(status)
+        context.updater.onInstallResult(status, intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
     }
 
     private fun confirmIntent(intent: Intent): Intent? =
