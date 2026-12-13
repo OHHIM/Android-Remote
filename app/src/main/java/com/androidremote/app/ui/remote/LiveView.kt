@@ -8,7 +8,6 @@ import android.view.TextureView
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -24,12 +23,15 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import com.androidremote.app.live.BlackSwitch
 import com.androidremote.app.live.DragStepper
+import com.androidremote.app.R
 import com.androidremote.app.live.LiveSession
+import com.androidremote.app.live.LiveState
 import com.androidremote.app.live.flickDelayMs
 import com.androidremote.app.live.flickKey
 import com.androidremote.app.live.flickPresses
@@ -112,15 +114,24 @@ fun LivePicture(
 
 /**
  * Touch layer over the live picture: a drag sends arrow presses (one per [Tokens.LiveDragStep]),
- * a fast release a few more, a tap OK, and a hold a long OK.
+ * a fast release a few more, a tap OK, and a hold a long OK. With [multiFinger], a two-finger tap
+ * is Back, a two-finger hold Home and a three-finger tap Play/Pause. [onTouch] is told about every
+ * touch (the fading buttons use it).
  */
 @Composable
-fun LiveGestures(onKey: (Int, KeyDirection) -> Unit, description: String, modifier: Modifier = Modifier) {
+fun LiveGestures(
+    onKey: (Int, KeyDirection) -> Unit,
+    description: String,
+    modifier: Modifier = Modifier,
+    multiFinger: Boolean = false,
+    onTouch: () -> Unit = {},
+) {
     val scale = LocalRefScale.current
     val density = LocalDensity.current
     val stepPx = with(density) { scale.dp(Tokens.LiveDragStep).toPx() }
     val hapticTick by rememberUpdatedState(LocalHapticTick.current)
     val currentOnKey by rememberUpdatedState(onKey)
+    val currentOnTouch by rememberUpdatedState(onTouch)
     val scope = rememberCoroutineScope()
     var flick by remember { mutableStateOf<Job?>(null) }
 
@@ -131,19 +142,21 @@ fun LiveGestures(onKey: (Int, KeyDirection) -> Unit, description: String, modifi
 
     Box(
         modifier
-            .fillMaxSize()
             .semantics { contentDescription = description }
-            .pointerInput(stepPx) {
+            .pointerInput(stepPx, multiFinger) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
+                    currentOnTouch()
                     flick?.cancel()
                     val stepper = DragStepper(stepPx)
                     val velocity = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
                     var moved = Offset.Zero
                     var dragging = false
                     var holding = false
+                    var fingers = 1
                     while (true) {
-                        val event = if (dragging || holding) {
+                        val waitForHold = !dragging && !holding && fingers == 1
+                        val event = if (!waitForHold) {
                             awaitPointerEvent()
                         } else {
                             // The hold counts from the first touch, not from the last small movement.
@@ -155,6 +168,25 @@ fun LiveGestures(onKey: (Int, KeyDirection) -> Unit, description: String, modifi
                             press(KeyCodes.DPAD_CENTER, KeyDirection.START_LONG)
                             continue
                         }
+                        currentOnTouch()
+                        val pressed = event.changes.count { it.pressed }
+                        if (multiFinger && !holding && !dragging) fingers = maxOf(fingers, pressed)
+
+                        if (fingers >= 2) {
+                            // A multi-finger gesture: decide when every finger is up.
+                            event.changes.forEach { it.consume() }
+                            if (pressed == 0) {
+                                val heldMs = (event.changes.maxOfOrNull { it.uptimeMillis } ?: down.uptimeMillis) - down.uptimeMillis
+                                when {
+                                    fingers >= 3 -> press(KeyCodes.MEDIA_PLAY_PAUSE)
+                                    heldMs >= Tokens.HoldDelayMs -> press(KeyCodes.HOME)
+                                    else -> press(KeyCodes.BACK)
+                                }
+                                break
+                            }
+                            continue
+                        }
+
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
                         velocity.addPosition(change.uptimeMillis, change.position)
                         if (!change.pressed) {
@@ -188,4 +220,15 @@ fun LiveGestures(onKey: (Int, KeyDirection) -> Unit, description: String, modifi
                 }
             },
     )
+}
+
+/** Where live view is, in one line (Settings and the full-screen picture). */
+@Composable
+fun liveStatusText(state: LiveState): String = when (state) {
+    LiveState.Off -> stringResource(R.string.live_status_off)
+    LiveState.Connecting -> stringResource(R.string.live_status_connecting)
+    LiveState.WaitingForApproval -> stringResource(R.string.live_allow_debugging)
+    LiveState.Starting -> stringResource(R.string.live_status_starting)
+    LiveState.Streaming -> stringResource(R.string.live_status_streaming)
+    is LiveState.Failed -> stringResource(state.reason)
 }

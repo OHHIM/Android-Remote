@@ -379,6 +379,18 @@ object Tokens {
     const val LiveSampleWidth = 32
     const val LiveSampleHeight = 18
 
+    /** Smallest width of the button grid beside the full-screen picture; narrower space overlaps the picture. */
+    val FullScreenPanelMinWidth: Dp = 160.dp
+
+    /** Space around and between the buttons of the full-screen grid. */
+    val FullScreenGap: Dp = 8.dp
+
+    /** "Buttons that fade": how long after the last touch the buttons hide, in milliseconds. */
+    const val FullScreenFadeAfterMs = 3000L
+
+    /** "Buttons that fade": how long the fade in or out takes, in milliseconds. */
+    const val FullScreenFadeMs = 200
+
     /** Alpha of the reference screenshot overlay (debug builds). */
     const val ReferenceOverlayAlpha = 0.5f
 }

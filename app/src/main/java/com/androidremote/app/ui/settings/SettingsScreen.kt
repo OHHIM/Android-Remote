@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,7 +53,9 @@ import com.androidremote.app.data.PowerOffKey
 import com.androidremote.app.data.Settings
 import com.androidremote.app.ui.DebugReport
 import com.androidremote.app.ui.icons.Icons
+import com.androidremote.app.data.FullScreenButtons
 import com.androidremote.app.live.LiveState
+import com.androidremote.app.ui.remote.liveStatusText
 import com.androidremote.app.ui.theme.Tokens
 import com.androidremote.app.update.UpdateState
 import com.androidremote.app.update.UpdateStatus
@@ -181,6 +186,9 @@ fun SettingsScreen(
                 color = Tokens.TextSecondary,
             )
             if (settings.liveView) {
+                FullScreenButtonsPicker(settings.fullScreenButtons) { choice ->
+                    onSettingsChange { it.copy(fullScreenButtons = choice) }
+                }
                 Text(liveStatusText(liveState), color = Tokens.TextPrimary)
                 if (liveState is LiveState.Failed) {
                     Text(liveState.detail, style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary)
@@ -275,16 +283,43 @@ private fun DeviceCard(device: PairedDevice, onSetMac: (String) -> Boolean, onRe
     }
 }
 
-/** Where live view is, in one line. */
+/** "Full-screen buttons": a dropdown of the three ways to reach the buttons in landscape. */
 @Composable
-private fun liveStatusText(state: LiveState): String = when (state) {
-    LiveState.Off -> stringResource(R.string.live_status_off)
-    LiveState.Connecting -> stringResource(R.string.live_status_connecting)
-    LiveState.WaitingForApproval -> stringResource(R.string.live_allow_debugging)
-    LiveState.Starting -> stringResource(R.string.live_status_starting)
-    LiveState.Streaming -> stringResource(R.string.live_status_streaming)
-    is LiveState.Failed -> stringResource(state.reason)
+private fun FullScreenButtonsPicker(current: FullScreenButtons, onChoose: (FullScreenButtons) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.settings_full_screen_buttons), color = Tokens.TextPrimary, modifier = Modifier.weight(1f))
+        Box {
+            TextButton(onClick = { open = true }) { Text(stringResource(current.label)) }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                for (choice in FullScreenButtons.entries) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(choice.label)) },
+                        onClick = {
+                            open = false
+                            onChoose(choice)
+                        },
+                    )
+                }
+            }
+        }
+    }
+    Text(stringResource(current.hint), style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary)
 }
+
+private val FullScreenButtons.label: Int
+    get() = when (this) {
+        FullScreenButtons.Side -> R.string.full_screen_side
+        FullScreenButtons.Fading -> R.string.full_screen_fading
+        FullScreenButtons.Gestures -> R.string.full_screen_gestures
+    }
+
+private val FullScreenButtons.hint: Int
+    get() = when (this) {
+        FullScreenButtons.Side -> R.string.full_screen_side_hint
+        FullScreenButtons.Fading -> R.string.full_screen_fading_hint
+        FullScreenButtons.Gestures -> R.string.full_screen_gestures_hint
+    }
 
 /** One line about the updater, or null when there is nothing to say. */
 @Composable

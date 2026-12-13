@@ -95,6 +95,13 @@
     <string name="live_turn_on_debugging">Live view: turn on network debugging on the TV (port 5555).</string>
     <string name="live_not_allowed">Live view: the TV didn\'t allow debugging.</string>
     <string name="live_failed">Live view stopped. It tries again when you reopen the app.</string>
+    <string name="settings_full_screen_buttons">Full-screen buttons</string>
+    <string name="full_screen_side">Side buttons</string>
+    <string name="full_screen_fading">Buttons that fade</string>
+    <string name="full_screen_gestures">Gestures only</string>
+    <string name="full_screen_side_hint">Turn the phone sideways for the TV full screen. Back, Home, Play/Pause and volume sit beside the picture.</string>
+    <string name="full_screen_fading_hint">Turn the phone sideways for the TV full screen. The buttons show when you touch the screen and hide after 3 seconds.</string>
+    <string name="full_screen_gestures_hint">Turn the phone sideways for the TV full screen. Two-finger tap: Back. Two-finger hold: Home. Three-finger tap: Play/Pause. Phone volume keys: volume.</string>
     <string name="cd_live_view">TV screen. Drag for arrows, tap for OK.</string>
     <string name="settings_debug">Debug</string>
     <string name="settings_connection_log">Connection log</string>

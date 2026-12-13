@@ -103,6 +103,13 @@ black because the TV draws video on a layer that screen capture cannot see. When
 stays black for about 1.5 s (video playing, TV in standby) the D-pad comes back by itself, and
 the picture returns about 1 s after the screen shows something again.
 
+**Full screen:** with live view on, turn the phone sideways and the TV's picture fills the
+screen (portrait stays the remote; the phone's auto-rotate setting applies). **Settings → Live
+view → Full-screen buttons** picks how the other buttons are reached there: *Side buttons*
+(Back, Home, Play/Pause and volume beside the picture), *Buttons that fade* (the same, shown on
+touch and hidden after 3 s) or *Gestures only* (two-finger tap = Back, two-finger hold = Home,
+three-finger tap = Play/Pause; the phone's volume keys do volume).
+
 It needs network debugging (ADB on port 5555) on the TV. The first time, the TV asks
 "Allow USB debugging?": pick **Always allow** with the D-pad. The app sends the scrcpy
 server (bundled, see NOTICE) to the TV over ADB and starts it with video only; it never

@@ -29,7 +29,8 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.AndroidRemote">
-        <!-- Portrait only: the layout is a copy of a portrait phone screen. -->
+        <!-- Portrait (the layout is a copy of a portrait phone screen); AppRoot lets the phone
+             turn while live view is on, for the full-screen picture in landscape. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale"

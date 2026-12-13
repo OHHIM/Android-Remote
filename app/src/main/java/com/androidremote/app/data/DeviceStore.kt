@@ -90,6 +90,18 @@ enum class PowerOffKey(val keyCode: Int) {
 /** How strong the vibration on a button press is. */
 enum class HapticStrength { Light, Medium, Strong }
 
+/** How the buttons are reached when live view fills the screen in landscape. */
+enum class FullScreenButtons {
+    /** Back, Home, Play/Pause and volume in a grid beside the picture. */
+    Side,
+
+    /** The same grid, shown when the screen is touched and hidden again after a few seconds. */
+    Fading,
+
+    /** No buttons: two-finger tap = Back, two-finger hold = Home, three-finger tap = Play/Pause. */
+    Gestures,
+}
+
 data class Settings(
     val hapticsEnabled: Boolean = true,
     val hapticStrength: HapticStrength = HapticStrength.Medium,
@@ -106,6 +118,8 @@ data class Settings(
     val autoUpdate: Boolean = true,
     /** Debug: show the TV's screen in place of the D-pad (needs network debugging on the TV). */
     val liveView: Boolean = false,
+    /** How the buttons are reached in full-screen live view (landscape). */
+    val fullScreenButtons: FullScreenButtons = FullScreenButtons.Side,
 )
 
 data class StoredData(
@@ -163,6 +177,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
             prefs[POWER_OFF_KEY] = settings.powerOffKey.name
             prefs[AUTO_UPDATE] = settings.autoUpdate
             prefs[LIVE_VIEW] = settings.liveView
+            prefs[FULL_SCREEN_BUTTONS] = settings.fullScreenButtons.name
         }
     }
 
@@ -189,6 +204,8 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         powerOffKey = PowerOffKey.entries.firstOrNull { it.name == this[POWER_OFF_KEY] } ?: defaults.powerOffKey,
         autoUpdate = this[AUTO_UPDATE] ?: defaults.autoUpdate,
         liveView = this[LIVE_VIEW] ?: defaults.liveView,
+        fullScreenButtons = FullScreenButtons.entries.firstOrNull { it.name == this[FULL_SCREEN_BUTTONS] }
+            ?: defaults.fullScreenButtons,
     )
 
     private fun encodeDevices(devices: List<PairedDevice>): String = JSONArray().apply {
@@ -239,5 +256,6 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         val POWER_OFF_KEY = stringPreferencesKey("power_off_key")
         val AUTO_UPDATE = booleanPreferencesKey("auto_update")
         val LIVE_VIEW = booleanPreferencesKey("live_view")
+        val FULL_SCREEN_BUTTONS = stringPreferencesKey("full_screen_buttons")
     }
 }

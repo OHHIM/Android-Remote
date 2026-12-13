@@ -1,6 +1,9 @@
 package com.androidremote.app.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -39,6 +42,7 @@ import kotlinx.coroutines.delay
 private enum class Screen { Remote, Settings }
 
 /** Root of the UI: switches between the remote and Settings, hosts the dialogs and maps button presses to actions. */
+@SuppressLint("SourceLockedOrientationActivity") // portrait unless live view is on, by design
 @Composable
 fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, onClose: () -> Unit) {
     val state by controller.state.collectAsState()
@@ -61,6 +65,17 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
         val message = state.message ?: return@LaunchedEffect
         delay(Tokens.MessageDurationMs)
         controller.clearMessage(message.id)
+    }
+
+    // Portrait is the remote; with live view on the phone may turn (following its auto-rotate
+    // setting), and landscape shows the TV full screen.
+    val activity = context as? Activity
+    LaunchedEffect(state.settings.liveView) {
+        activity?.requestedOrientation = if (state.settings.liveView) {
+            ActivityInfo.SCREEN_ORIENTATION_USER
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
     }
 
     DisposableEffect(state.settings.keepScreenOn) {
@@ -111,6 +126,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                 live = if (state.settings.liveView) live else null,
                 liveState = liveState,
                 onLiveKey = { key, direction -> controller.sendKey(key, direction) },
+                fullScreenButtons = state.settings.fullScreenButtons,
                 deviceMenu = {
                     DevicePicker(
                         expanded = menuOpen,

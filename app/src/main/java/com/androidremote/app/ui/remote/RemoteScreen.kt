@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.min
 import com.androidremote.app.LinkState
 import com.androidremote.app.R
 import com.androidremote.app.RemoteUiState
+import com.androidremote.app.data.FullScreenButtons
 import com.androidremote.app.live.LiveSession
 import com.androidremote.app.live.LiveState
 import com.androidremote.app.tv.KeyCodes
@@ -168,9 +169,14 @@ fun RemoteScreen(
     live: LiveSession? = null,
     liveState: LiveState = LiveState.Off,
     onLiveKey: (Int, KeyDirection) -> Unit = { _, _ -> },
+    fullScreenButtons: FullScreenButtons = FullScreenButtons.Side,
 ) {
     BoxWithConstraints(modifier.fillMaxSize().background(Tokens.Background)) {
-        val scale = remember(maxWidth) { RefScale(maxWidth.value) }
+        // Landscape with live view on: the TV's picture fills the screen (see FullScreen.kt).
+        val fullScreen = live != null && maxWidth > maxHeight
+        // Sizes scale with the phone's short side, so nothing changes size when it turns.
+        val shortSide = min(maxWidth, maxHeight)
+        val scale = remember(shortSide) { RefScale(shortSide.value) }
         val density = LocalDensity.current
         val statusBar = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
         val navBar = with(density) { WindowInsets.navigationBars.getBottom(this).toDp() }
@@ -201,28 +207,13 @@ fun RemoteScreen(
         ).coerceAtLeast(0.dp)
 
         CompositionLocalProvider(LocalRefScale provides scale) {
-            for (spec in RemoteButtons) {
-                val micActive = spec.action == ButtonAction.Mic && state.micActive
-                RemoteButton(
-                    icon = spec.icon,
-                    contentDescription = stringResource(spec.label),
-                    onPress = { onButton(spec.action, it) },
-                    modifier = Modifier.place(spec.bounds, spec.anchor),
-                    hold = spec.hold,
-                    iconSize = scale.dp(spec.iconSize),
-                    style = if (micActive) Tokens.MicActiveStyle else spec.style,
-                    shape = RoundedCornerShape(spec.corner),
-                )
-            }
+            SystemBarsHidden(fullScreen)
 
-            Box(Modifier.offset(x = scale.dp(Tokens.DevicePill.left), y = y(Tokens.DevicePill.top, Anchor.Top))) {
-                DevicePill(state = state, onClick = onOpenDevices)
-                deviceMenu()
-            }
-
-            // Live view (debug): the TV's picture takes the D-pad's place while it shows something.
+            // Live view (debug). The picture comes first and in the same place in both
+            // orientations, so the same view (and stream) survives turning the phone.
             var showPicture by remember { mutableStateOf(false) }
-            if (live != null) {
+            val fullScreenLayout = fullScreenLayout(maxWidth, maxHeight, withButtons = fullScreenButtons != FullScreenButtons.Gestures)
+            val portraitPicture: Modifier = run {
                 val available = min(dpadCenterY - topRowBottom - gap, bottomRowsTop - dpadCenterY - gap) * 2
                 var pictureWidth = maxWidth - scale.dp(Tokens.SideMargin) * 2
                 var pictureHeight = pictureWidth * 9f / 16f
@@ -230,32 +221,68 @@ fun RemoteScreen(
                     pictureHeight = available.coerceAtLeast(0.dp)
                     pictureWidth = pictureHeight * 16f / 9f
                 }
-                val pictureModifier = Modifier
+                Modifier
                     .offset(x = (maxWidth - pictureWidth) / 2, y = dpadCenterY - pictureHeight / 2)
                     .size(pictureWidth, pictureHeight)
+            }
+            if (live != null) {
                 LivePicture(
                     session = live,
                     streaming = liveState == LiveState.Streaming,
-                    visible = showPicture,
+                    // Full screen always shows the picture; portrait swaps to the D-pad while it is black.
+                    visible = fullScreen || showPicture,
                     onShowPicture = { showPicture = it },
-                    modifier = pictureModifier,
-                )
-                if (showPicture) {
-                    LiveGestures(onKey = onLiveKey, description = stringResource(R.string.cd_live_view), modifier = pictureModifier)
-                }
-            }
-            if (live == null || !showPicture) {
-                Dpad(
-                    diameter = dpadDiameter,
-                    onPress = onDpad,
-                    modifier = Modifier.offset(x = (maxWidth - dpadDiameter) / 2, y = dpadCenterY - dpadDiameter / 2),
+                    modifier = if (fullScreen) {
+                        Modifier.offset(fullScreenLayout.picture.x, fullScreenLayout.picture.y).size(fullScreenLayout.pictureSize)
+                    } else {
+                        portraitPicture
+                    },
                 )
             }
 
-            StatusMessage(
-                text = state.message?.let { stringResource(it.text) },
-                modifier = Modifier.align(Alignment.TopCenter).offset(y = scale.dp(Tokens.MessageTop) + topShift),
-            )
+            if (fullScreen) {
+                FullScreenControls(
+                    layout = fullScreenLayout,
+                    buttons = fullScreenButtons,
+                    liveState = liveState,
+                    onButton = onButton,
+                    onLiveKey = onLiveKey,
+                )
+            } else {
+                for (spec in RemoteButtons) {
+                    val micActive = spec.action == ButtonAction.Mic && state.micActive
+                    RemoteButton(
+                        icon = spec.icon,
+                        contentDescription = stringResource(spec.label),
+                        onPress = { onButton(spec.action, it) },
+                        modifier = Modifier.place(spec.bounds, spec.anchor),
+                        hold = spec.hold,
+                        iconSize = scale.dp(spec.iconSize),
+                        style = if (micActive) Tokens.MicActiveStyle else spec.style,
+                        shape = RoundedCornerShape(spec.corner),
+                    )
+                }
+
+                Box(Modifier.offset(x = scale.dp(Tokens.DevicePill.left), y = y(Tokens.DevicePill.top, Anchor.Top))) {
+                    DevicePill(state = state, onClick = onOpenDevices)
+                    deviceMenu()
+                }
+
+                if (live != null && showPicture) {
+                    LiveGestures(onKey = onLiveKey, description = stringResource(R.string.cd_live_view), modifier = portraitPicture)
+                } else {
+                    Dpad(
+                        diameter = dpadDiameter,
+                        onPress = onDpad,
+                        modifier = Modifier.offset(x = (maxWidth - dpadDiameter) / 2, y = dpadCenterY - dpadDiameter / 2),
+                    )
+                }
+
+                StatusMessage(
+                    text = state.message?.let { stringResource(it.text) },
+                    modifier = Modifier.align(Alignment.TopCenter).offset(y = scale.dp(Tokens.MessageTop) + topShift),
+                )
+            }
         }
 
         if (state.settings.referenceOverlay) ReferenceOverlay()

@@ -131,3 +131,16 @@ auto swap during video and standby.
 
 ## Left to the builder
 Class internals, coroutine structure, how the reader dispatches, decoder buffer handling.
+
+## Addendum: full screen in landscape (approved 2026-12-14)
+- With Live view on, the app follows the phone's rotation (auto-rotate setting respected); with it
+  off the app stays portrait. Landscape shows the TV's picture full screen with system bars hidden;
+  portrait is the normal remote. The same picture view is kept through rotation, so the stream
+  does not reconnect.
+- No black-picture swap in full screen (left out on request). Gestures as in portrait; phone
+  volume keys control the TV.
+- Settings → Live view → "Full-screen buttons" (dropdown): **Side buttons** (default; Back, Home,
+  Play/Pause, Mute, Vol-, Vol+ as a 2×3 grid in the space beside the 16:9 picture), **Buttons that
+  fade** (the same grid, shown on touch, hidden 3 s after the last touch), **Gestures only**
+  (two-finger tap = Back, two-finger hold = Home, three-finger tap = Play/Pause).
+- Power, the TV pill and the gear stay portrait-only.
