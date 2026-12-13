@@ -10,8 +10,10 @@ import com.androidremote.app.tv.adb.AdbConnection
 import com.androidremote.app.tv.adb.AdbKey
 import com.androidremote.app.tv.adb.AdbNotAllowedException
 import com.androidremote.app.tv.cancellableIo
+import com.androidremote.app.tv.describe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +37,8 @@ sealed interface LiveState {
     data object WaitingForApproval : LiveState
     data object Starting : LiveState
     data object Streaming : LiveState
-    data class Failed(@StringRes val reason: Int) : LiveState
+    /** [detail] is the technical cause, shown in Settings so a failure can be reported. */
+    data class Failed(@StringRes val reason: Int, val detail: String) : LiveState
 }
 
 /**
@@ -64,7 +67,8 @@ class LiveSession(
     private val active = MutableStateFlow(false)
 
     init {
-        scope.launch {
+        // All of it on the IO dispatcher: it reads and writes sockets and blocks on the stream.
+        scope.launch(Dispatchers.IO) {
             combine(target, surface, active) { target, surface, active ->
                 if (active && target != null && surface != null) target to surface else null
             }.distinctUntilChanged().collectLatest { inputs ->
@@ -99,7 +103,7 @@ class LiveSession(
                         is AdbNotAllowedException -> R.string.live_not_allowed
                         else -> R.string.live_failed
                     }
-                    _state.value = LiveState.Failed(reason)
+                    _state.value = LiveState.Failed(reason, e.describe())
                     onMessage(reason)
                     return
                 }

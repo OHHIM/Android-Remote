@@ -5,8 +5,10 @@ import com.androidremote.app.tv.Trace
 import com.androidremote.app.tv.bindOrDefaultRoute
 import com.androidremote.app.tv.cancellableIo
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.io.BufferedInputStream
 import java.io.Closeable
@@ -49,7 +51,7 @@ class AdbConnection private constructor(
         if (closed) throw IOException("ADB connection closed")
         val stream = AdbStream(nextId.getAndIncrement())
         streams[stream.localId] = stream
-        send(AdbMessage(AdbCommand.OPEN, stream.localId, 0, (service + "\u0000").toByteArray()))
+        sendInBackground(AdbMessage(AdbCommand.OPEN, stream.localId, 0, (service + "\u0000").toByteArray()))
         val opened = try {
             withTimeout(timeoutMs) { stream.opened.await() }
         } catch (e: TimeoutCancellationException) {
@@ -71,6 +73,13 @@ class AdbConnection private constructor(
         streams.clear()
     }
 
+    /**
+     * Sends from the IO dispatcher whatever thread the caller is on: Android forbids socket work
+     * on the main thread (NetworkOnMainThreadException).
+     */
+    private suspend fun sendInBackground(message: AdbMessage) = withContext(Dispatchers.IO) { send(message) }
+
+    /** Sends on the current thread: only for the reader thread and other background threads. */
     private fun send(message: AdbMessage) {
         val bytes = message.encode()
         synchronized(output) {
@@ -149,7 +158,7 @@ class AdbConnection private constructor(
             while (offset < data.size) {
                 if (ended || closed) throw IOException("Stream closed")
                 val size = minOf(maxPayload, data.size - offset)
-                send(AdbMessage(AdbCommand.WRTE, localId, remoteId, data.copyOfRange(offset, offset + size)))
+                sendInBackground(AdbMessage(AdbCommand.WRTE, localId, remoteId, data.copyOfRange(offset, offset + size)))
                 acks.receive()
                 offset += size
             }
@@ -160,7 +169,11 @@ class AdbConnection private constructor(
 
         override fun close() {
             if (ended) return
-            if (!closed && remoteId != 0) runCatching { send(AdbMessage(AdbCommand.CLSE, localId, remoteId)) }
+            if (!closed && remoteId != 0) {
+                // Close may be called from any thread; the CLSE goes out on a background thread.
+                val message = AdbMessage(AdbCommand.CLSE, localId, remoteId)
+                Thread({ runCatching { send(message) } }, "adb-close").start()
+            }
             streams.remove(localId)
             onClosed()
         }

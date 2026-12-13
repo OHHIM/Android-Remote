@@ -181,6 +181,9 @@ fun SettingsScreen(
             )
             if (settings.liveView) {
                 Text(liveStatusText(liveState), color = Tokens.TextPrimary)
+                if (liveState is LiveState.Failed) {
+                    Text(liveState.detail, style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary)
+                }
             }
         }
 
