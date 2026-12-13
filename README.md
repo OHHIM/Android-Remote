@@ -93,6 +93,21 @@ back). The phone's volume keys control the TV
 while the app is open (can be turned off in Settings). Settings also stays in the device
 dropdown. Use the system back gesture to close the app.
 
+### Live view (debug)
+
+**Settings → Live view (debug)** shows the TV's screen in place of the D-pad, so you can see
+where you are while you steer. Drag on the picture for arrow presses (a quick flick sends a
+few more), tap for OK, hold for a long OK; the other buttons stay as they are. It is for
+finding your way, not for watching: there is no sound, and playing video usually shows as
+black because the TV draws video on a layer that screen capture cannot see. When the picture
+stays black for about 1.5 s (video playing, TV in standby) the D-pad comes back by itself, and
+the picture returns about 1 s after the screen shows something again.
+
+It needs network debugging (ADB on port 5555) on the TV. The first time, the TV asks
+"Allow USB debugging?": pick **Always allow** with the D-pad. The app sends the scrcpy
+server (bundled, see NOTICE) to the TV over ADB and starts it with video only; it never
+turns the TV on or keeps it awake. Keys still go through the normal remote connection.
+
 ## Customising
 
 Everything visual is in one file:

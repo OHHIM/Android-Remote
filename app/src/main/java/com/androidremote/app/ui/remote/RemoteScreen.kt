@@ -28,7 +28,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -49,7 +51,10 @@ import androidx.compose.ui.unit.min
 import com.androidremote.app.LinkState
 import com.androidremote.app.R
 import com.androidremote.app.RemoteUiState
+import com.androidremote.app.live.LiveSession
+import com.androidremote.app.live.LiveState
 import com.androidremote.app.tv.KeyCodes
+import com.androidremote.app.tv.KeyDirection
 import com.androidremote.app.ui.icons.Icons
 import com.androidremote.app.ui.theme.ButtonStyle
 import com.androidremote.app.ui.theme.LocalRefScale
@@ -160,6 +165,9 @@ fun RemoteScreen(
     onOpenDevices: () -> Unit,
     deviceMenu: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    live: LiveSession? = null,
+    liveState: LiveState = LiveState.Off,
+    onLiveKey: (Int, KeyDirection) -> Unit = { _, _ -> },
 ) {
     BoxWithConstraints(modifier.fillMaxSize().background(Tokens.Background)) {
         val scale = remember(maxWidth) { RefScale(maxWidth.value) }
@@ -212,11 +220,37 @@ fun RemoteScreen(
                 deviceMenu()
             }
 
-            Dpad(
-                diameter = dpadDiameter,
-                onPress = onDpad,
-                modifier = Modifier.offset(x = (maxWidth - dpadDiameter) / 2, y = dpadCenterY - dpadDiameter / 2),
-            )
+            // Live view (debug): the TV's picture takes the D-pad's place while it shows something.
+            var showPicture by remember { mutableStateOf(false) }
+            if (live != null) {
+                val available = min(dpadCenterY - topRowBottom - gap, bottomRowsTop - dpadCenterY - gap) * 2
+                var pictureWidth = maxWidth - scale.dp(Tokens.SideMargin) * 2
+                var pictureHeight = pictureWidth * 9f / 16f
+                if (pictureHeight > available) {
+                    pictureHeight = available.coerceAtLeast(0.dp)
+                    pictureWidth = pictureHeight * 16f / 9f
+                }
+                val pictureModifier = Modifier
+                    .offset(x = (maxWidth - pictureWidth) / 2, y = dpadCenterY - pictureHeight / 2)
+                    .size(pictureWidth, pictureHeight)
+                LivePicture(
+                    session = live,
+                    streaming = liveState == LiveState.Streaming,
+                    visible = showPicture,
+                    onShowPicture = { showPicture = it },
+                    modifier = pictureModifier,
+                )
+                if (showPicture) {
+                    LiveGestures(onKey = onLiveKey, description = stringResource(R.string.cd_live_view), modifier = pictureModifier)
+                }
+            }
+            if (live == null || !showPicture) {
+                Dpad(
+                    diameter = dpadDiameter,
+                    onPress = onDpad,
+                    modifier = Modifier.offset(x = (maxWidth - dpadDiameter) / 2, y = dpadCenterY - dpadDiameter / 2),
+                )
+            }
 
             StatusMessage(
                 text = state.message?.let { stringResource(it.text) },

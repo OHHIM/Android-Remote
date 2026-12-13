@@ -24,6 +24,22 @@ androidtv-remote
   Copyright (c) 2021 louis49. Licensed under the MIT License (text below).
   remotemessage.proto and the OuterMessage change in polo.proto originate from this project.
 
+scrcpy (server)
+  https://github.com/Genymobile/scrcpy
+  Copyright (C) 2018 Genymobile, Copyright (C) 2018-2026 Romain Vimont.
+  Licensed under the Apache License, Version 2.0.
+  app/src/main/assets/scrcpy-server-v5.1 is the unmodified scrcpy-server-v5.1 release file
+  (SHA-256 7adb82c9634e015df3b34d7eef44a2a0fde4cd2a5d302a886e438e47f15c1739). Live view starts
+  it on the TV; app/src/main/java/com/androidremote/app/live/ScrcpyStream.kt follows the stream
+  format of its client (app/src/demuxer.c).
+
+Android Debug Bridge
+  https://android.googlesource.com/platform/packages/modules/adb/
+  Copyright The Android Open Source Project. Licensed under the Apache License, Version 2.0.
+  The ADB client in app/src/main/java/com/androidremote/app/tv/adb/ implements the transport,
+  authentication and sync formats documented there (adb.h, docs/dev/protocol.md, sync.md) and
+  the public key format of libcrypto_utils/android_pubkey.
+
 Material Symbols
   https://github.com/google/material-design-icons
   Copyright Google LLC. Licensed under the Apache License, Version 2.0.

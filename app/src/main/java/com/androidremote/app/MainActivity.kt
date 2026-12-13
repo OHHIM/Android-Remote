@@ -19,6 +19,7 @@ class MainActivity : ComponentActivity() {
 
     private val controller: RemoteController by lazy { remoteController }
     private val updates by lazy { updater }
+    private val live by lazy { liveSession }
     private var lastVolumeKeyAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +33,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             AndroidRemoteTheme {
                 // Used by ButtonAction.Close. The remote shows a Settings button there instead; system back closes the app.
-                AppRoot(controller, updates, onClose = ::finishAndRemoveTask)
+                AppRoot(controller, updates, live, onClose = ::finishAndRemoveTask)
             }
         }
     }
@@ -41,11 +42,13 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         controller.acquire()
         updates.onAppOpened(controller.state.value.settings.autoUpdate)
+        live.setActive(true)
     }
 
     override fun onStop() {
         // A downloaded update installs now, so it never closes the app while it is in use.
         updates.onAppLeft(controller.state.value.settings.autoUpdate)
+        live.setActive(false)
         controller.release()
         super.onStop()
     }

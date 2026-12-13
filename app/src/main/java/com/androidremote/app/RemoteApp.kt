@@ -14,3 +14,7 @@ val Context.remoteController: RemoteController
 /** The process-wide [com.androidremote.app.update.Updater]. */
 val Context.updater: com.androidremote.app.update.Updater
     get() = (applicationContext as RemoteApp).container.updater
+
+/** The process-wide [com.androidremote.app.live.LiveSession]. */
+val Context.liveSession: com.androidremote.app.live.LiveSession
+    get() = (applicationContext as RemoteApp).container.live

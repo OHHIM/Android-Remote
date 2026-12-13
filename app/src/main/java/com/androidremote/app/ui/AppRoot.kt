@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalView
 import com.androidremote.app.R
 import com.androidremote.app.RemoteController
 import com.androidremote.app.tv.KeyCodes
+import com.androidremote.app.live.LiveSession
 import com.androidremote.app.ui.devices.DevicePicker
 import com.androidremote.app.ui.pairing.PairingDialog
 import com.androidremote.app.ui.pairing.PairingTarget
@@ -39,9 +40,10 @@ private enum class Screen { Remote, Settings }
 
 /** Root of the UI: switches between the remote and Settings, hosts the dialogs and maps button presses to actions. */
 @Composable
-fun AppRoot(controller: RemoteController, updater: Updater, onClose: () -> Unit) {
+fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, onClose: () -> Unit) {
     val state by controller.state.collectAsState()
     val update by updater.state.collectAsState()
+    val liveState by live.state.collectAsState()
     val log by controller.log.lines.collectAsState()
     var screen by rememberSaveable { mutableStateOf(Screen.Remote) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -106,6 +108,9 @@ fun AppRoot(controller: RemoteController, updater: Updater, onClose: () -> Unit)
                 onButton = ::onButton,
                 onDpad = { zone, event -> onKey(zone.keyCode, event) },
                 onOpenDevices = { menuOpen = true },
+                live = if (state.settings.liveView) live else null,
+                liveState = liveState,
+                onLiveKey = { key, direction -> controller.sendKey(key, direction) },
                 deviceMenu = {
                     DevicePicker(
                         expanded = menuOpen,
@@ -142,6 +147,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, onClose: () -> Unit)
                 onForget = controller::forget,
                 update = update,
                 onCheckForUpdates = { updater.check(installWhenReady = true) },
+                liveState = liveState,
                 log = log,
             )
         }

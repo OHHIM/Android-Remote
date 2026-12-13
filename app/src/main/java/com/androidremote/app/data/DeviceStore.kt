@@ -104,6 +104,8 @@ data class Settings(
     val powerOffKey: PowerOffKey = PowerOffKey.Power,
     /** Download new builds when the app opens and install them when it is left. */
     val autoUpdate: Boolean = true,
+    /** Debug: show the TV's screen in place of the D-pad (needs network debugging on the TV). */
+    val liveView: Boolean = false,
 )
 
 data class StoredData(
@@ -160,6 +162,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
             prefs[STANDBY_TIP_DISMISSED] = settings.standbyTipDismissed
             prefs[POWER_OFF_KEY] = settings.powerOffKey.name
             prefs[AUTO_UPDATE] = settings.autoUpdate
+            prefs[LIVE_VIEW] = settings.liveView
         }
     }
 
@@ -185,6 +188,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         standbyTipDismissed = this[STANDBY_TIP_DISMISSED] ?: defaults.standbyTipDismissed,
         powerOffKey = PowerOffKey.entries.firstOrNull { it.name == this[POWER_OFF_KEY] } ?: defaults.powerOffKey,
         autoUpdate = this[AUTO_UPDATE] ?: defaults.autoUpdate,
+        liveView = this[LIVE_VIEW] ?: defaults.liveView,
     )
 
     private fun encodeDevices(devices: List<PairedDevice>): String = JSONArray().apply {
@@ -234,5 +238,6 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         val STANDBY_TIP_DISMISSED = booleanPreferencesKey("standby_tip_dismissed")
         val POWER_OFF_KEY = stringPreferencesKey("power_off_key")
         val AUTO_UPDATE = booleanPreferencesKey("auto_update")
+        val LIVE_VIEW = booleanPreferencesKey("live_view")
     }
 }

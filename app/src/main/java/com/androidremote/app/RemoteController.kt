@@ -210,6 +210,9 @@ class RemoteController(
     /** Drops the current connection attempt and tries again straight away. */
     fun reconnectNow() = restartLink()
 
+    /** The Wi-Fi network the TV is reached on, for other connections to the same TV (live view). */
+    fun wifiNetwork(): Network? = network ?: networks.currentWifi()
+
     private fun onStored(data: StoredData) {
         val old = _state.value.selected
         val new = data.selected

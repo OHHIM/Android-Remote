@@ -10,10 +10,14 @@ import com.androidremote.app.tv.NetworkMonitor
 import com.androidremote.app.tv.PairingClient
 import com.androidremote.app.tv.RemoteClient
 import com.androidremote.app.ui.theme.Tokens
+import com.androidremote.app.live.LiveSession
+import com.androidremote.app.tv.logcatTrace
 import com.androidremote.app.update.Updater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -38,7 +42,21 @@ class AppContainer(context: Context) {
 
     val updater = Updater(context.applicationContext, scope)
 
+    val live = LiveSession(
+        context = context.applicationContext,
+        scope = scope,
+        trace = logcatTrace(controller.log::add),
+        onMessage = controller::show,
+    )
+
     init {
+        // Live view follows its setting and the selected TV.
+        scope.launch {
+            controller.state
+                .map { if (it.settings.liveView) it.selected?.host else null }
+                .distinctUntilChanged()
+                .collect { host -> live.setTarget(host?.let { LiveSession.Target(it, controller.wifiNetwork()) }) }
+        }
         // Generating the RSA key takes a moment; do it before the first pairing needs it.
         scope.launch(Dispatchers.IO) { runCatching { certManager.clientCertificate() } }
     }

@@ -50,6 +50,7 @@ import com.androidremote.app.data.PowerOffKey
 import com.androidremote.app.data.Settings
 import com.androidremote.app.ui.DebugReport
 import com.androidremote.app.ui.icons.Icons
+import com.androidremote.app.live.LiveState
 import com.androidremote.app.ui.theme.Tokens
 import com.androidremote.app.update.UpdateState
 import com.androidremote.app.update.UpdateStatus
@@ -69,6 +70,7 @@ fun SettingsScreen(
     onForget: (PairedDevice) -> Unit,
     update: UpdateState,
     onCheckForUpdates: () -> Unit,
+    liveState: LiveState,
     log: List<String> = emptyList(),
 ) {
     BackHandler(onBack = onBack)
@@ -167,6 +169,21 @@ fun SettingsScreen(
             ) { Text(stringResource(R.string.settings_check_updates)) }
         }
 
+        SectionTitle(stringResource(R.string.settings_live_view_section))
+        Card {
+            SwitchRow(stringResource(R.string.settings_live_view), settings.liveView) { on ->
+                onSettingsChange { it.copy(liveView = on) }
+            }
+            Text(
+                stringResource(R.string.settings_live_view_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = Tokens.TextSecondary,
+            )
+            if (settings.liveView) {
+                Text(liveStatusText(liveState), color = Tokens.TextPrimary)
+            }
+        }
+
         if (BuildConfig.DEBUG) {
             SectionTitle(stringResource(R.string.settings_debug))
             Card {
@@ -252,6 +269,17 @@ private fun DeviceCard(device: PairedDevice, onSetMac: (String) -> Boolean, onRe
             TextButton(onClick = onForget) { Text(stringResource(R.string.settings_forget), color = Tokens.Error) }
         }
     }
+}
+
+/** Where live view is, in one line. */
+@Composable
+private fun liveStatusText(state: LiveState): String = when (state) {
+    LiveState.Off -> stringResource(R.string.live_status_off)
+    LiveState.Connecting -> stringResource(R.string.live_status_connecting)
+    LiveState.WaitingForApproval -> stringResource(R.string.live_allow_debugging)
+    LiveState.Starting -> stringResource(R.string.live_status_starting)
+    LiveState.Streaming -> stringResource(R.string.live_status_streaming)
+    is LiveState.Failed -> stringResource(state.reason)
 }
 
 /** One line about the updater, or null when there is nothing to say. */

@@ -361,6 +361,24 @@ object Tokens {
         HapticStrength.Strong -> HapticFeedbackConstants.LONG_PRESS
     }
 
+    // ---- Live view (debug) -----------------------------------------------------------------
+
+    /** Drag distance on the live picture for one arrow press, in reference pixels (about 40 dp). */
+    const val LiveDragStep = 105f
+
+    /** How often the live picture is checked for black, in milliseconds. */
+    const val LiveBlackCheckMs = 500L
+
+    /** How long the picture must stay black before the D-pad comes back, in milliseconds. */
+    const val LiveToDpadMs = 1500L
+
+    /** How long the picture must show something before it replaces the D-pad, in milliseconds. */
+    const val LiveToPictureMs = 1000L
+
+    /** Size of the sample taken from the picture for the black check, in pixels. */
+    const val LiveSampleWidth = 32
+    const val LiveSampleHeight = 18
+
     /** Alpha of the reference screenshot overlay (debug builds). */
     const val ReferenceOverlayAlpha = 0.5f
 }
