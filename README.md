@@ -73,11 +73,12 @@ disconnect, power state the TV reports, and key sent.
 | Home, Mute | key press | |
 | Power | power toggle, or wake | |
 | Mic | | hold to talk (phone microphone is streamed to the TV) |
-| X | closes the app | |
+| Gear (top left) | opens Settings | |
 
 The Mic button needs the microphone permission. Without it, or on a TV without voice
 support, it opens the TV's own voice search instead. The phone's volume keys control the TV
-while the app is open (can be turned off in Settings).
+while the app is open (can be turned off in Settings). Settings also stays in the device
+dropdown. Use the system back gesture to close the app.
 
 ## Customising
 

@@ -42,13 +42,13 @@ object Tokens {
     /** Screen background. */
     val Background = Color(0xFF333537)
 
-    /** Fill of the close and power buttons. */
+    /** Fill of the settings and power buttons. */
     val TopButtonFill = Color(0xFF1E1F20)
 
-    /** Thin edge around the close and power buttons. */
+    /** Thin edge around the settings and power buttons. */
     val TopButtonStroke = Color(0xFF1B1B1B)
 
-    /** Close X and power icon colour. */
+    /** Settings gear and power icon colour. */
     val TopIcon = Color(0xFFC4C7C5)
 
     /** Device pill and dropdown fill while connected (and while connecting). */
@@ -114,7 +114,7 @@ object Tokens {
     /** Colour for destructive actions and error text. */
     val Error = Color(0xFFF2B8B5)
 
-    /** Look of the close and power buttons. */
+    /** Look of the settings and power buttons. */
     val TopButtonStyle = ButtonStyle(TopButtonFill, TopButtonStroke, TopIcon)
 
     /** Look of back, home, mic, mute, vol- and vol+. */
@@ -136,8 +136,8 @@ object Tokens {
 
     // ---- Top row (reference px) ------------------------------------------------------------
 
-    /** Close (X) button bounds. */
-    val CloseButton = RefRect(left = 53f, top = 158f, width = 84f, height = 106f)
+    /** Settings (gear) button bounds, where Google's remote has its close X. */
+    val SettingsButton = RefRect(left = 53f, top = 158f, width = 84f, height = 106f)
 
     /** Device pill bounds (TV icon + name). */
     val DevicePill = RefRect(left = 274f, top = 153f, width = 405f, height = 105f)
@@ -219,8 +219,8 @@ object Tokens {
     /** Width of the thin edge drawn around every button. 0 hides it. */
     const val ButtonStrokeWidth = 3f
 
-    /** Close X icon size. */
-    const val IconClose = 66f
+    /** Settings gear icon size. */
+    const val IconSettings = 66f
 
     /** TV icon size in the device pill. */
     const val IconTv = 53f

@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) window.isNavigationBarContrastEnforced = false
         setContent {
             AndroidRemoteTheme {
-                // Close (X) closes the app, as in Google's remote.
+                // Used by ButtonAction.Close. The remote shows a Settings button there instead; system back closes the app.
                 AppRoot(controller, onClose = ::finishAndRemoveTask)
             }
         }

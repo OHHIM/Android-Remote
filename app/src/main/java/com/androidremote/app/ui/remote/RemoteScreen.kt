@@ -62,8 +62,11 @@ sealed interface ButtonAction {
     /** Sends an Android KeyEvent code to the TV (see [KeyCodes], or any KEYCODE_* value). */
     data class Key(val code: Int) : ButtonAction
 
-    /** Closes the app. */
+    /** Closes the app. Not on the remote by default (Settings took its place); add a button with it to bring it back. */
     data object Close : ButtonAction
+
+    /** Opens Settings. */
+    data object Settings : ButtonAction
 
     /** Toggles power, or wakes the TV when it is not reachable. */
     data object Power : ButtonAction
@@ -98,8 +101,8 @@ data class RemoteButtonSpec(
  */
 val RemoteButtons: List<RemoteButtonSpec> = listOf(
     RemoteButtonSpec(
-        icon = Icons.Close, label = R.string.cd_close, bounds = Tokens.CloseButton, anchor = Anchor.Top,
-        action = ButtonAction.Close, iconSize = Tokens.IconClose, style = Tokens.TopButtonStyle,
+        icon = Icons.Settings, label = R.string.cd_settings, bounds = Tokens.SettingsButton, anchor = Anchor.Top,
+        action = ButtonAction.Settings, iconSize = Tokens.IconSettings, style = Tokens.TopButtonStyle,
     ),
     RemoteButtonSpec(
         icon = Icons.Power, label = R.string.cd_power, bounds = Tokens.PowerButton, anchor = Anchor.Top,
@@ -312,7 +315,7 @@ private fun StatusMessage(text: String?, modifier: Modifier = Modifier) {
                 fontSize = with(LocalDensity.current) { scale.dp(Tokens.MessageTextSize).toSp() },
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .padding(horizontal = scale.dp(Tokens.CloseButton.left))
+                    .padding(horizontal = scale.dp(Tokens.SettingsButton.left))
                     .clip(RoundedCornerShape(Tokens.ButtonCorner))
                     .background(Tokens.MessageFill)
                     .padding(horizontal = scale.dp(Tokens.MessagePaddingHorizontal), vertical = scale.dp(Tokens.MessagePaddingVertical)),

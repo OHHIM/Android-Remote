@@ -81,6 +81,10 @@ fun AppRoot(controller: RemoteController, onClose: () -> Unit) {
         when (action) {
             is ButtonAction.Key -> onKey(action.code, event)
             ButtonAction.Close -> if (event == PressEvent.Tap) onClose()
+            ButtonAction.Settings -> if (event == PressEvent.Tap) {
+                menuOpen = false
+                screen = Screen.Settings
+            }
             ButtonAction.Power -> if (event == PressEvent.Tap) controller.power()
             ButtonAction.Mic -> when (event) {
                 PressEvent.Down -> {
