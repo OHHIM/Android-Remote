@@ -16,8 +16,13 @@ data class RefRect(val left: Float, val top: Float, val width: Float, val height
     val centerY: Float get() = top + height / 2f
 }
 
-/** The three colours of a button. */
-data class ButtonStyle(val fill: Color, val stroke: Color, val icon: Color)
+/** The colours of a button: fill, edge, icon, and the overlay drawn while it is pressed. */
+data class ButtonStyle(
+    val fill: Color,
+    val stroke: Color,
+    val icon: Color,
+    val pressed: Color = Color.White.copy(alpha = 0.08f),
+)
 
 /**
  * Every visual value of the app in one place.
@@ -51,11 +56,11 @@ object Tokens {
     /** Settings gear and power icon colour. */
     val TopIcon = Color(0xFFC4C7C5)
 
-    /** Device pill and dropdown fill while connected (and while connecting). */
-    val PillFill = Color(0xFF6DD58C)
+    /** Accent for switches, checkmarks, text fields and dialog buttons in Settings and dialogs. */
+    val Accent = Color(0xFF6DD58C)
 
-    /** TV icon, device name and chevron colour on the connected pill. */
-    val PillContent = Color(0xFF0A3818)
+    /** Text and icons drawn on [Accent]. */
+    val OnAccent = Color(0xFF0A3818)
 
     /** D-pad disc fill. */
     val DpadFill = Color(0xFF1B1B1B)
@@ -87,23 +92,20 @@ object Tokens {
     /** Main text colour in the device menu, dialogs and Settings. */
     val TextPrimary = BottomIcon
 
-    /** Overlay drawn on any button while it is pressed. */
+    /** Overlay drawn on the D-pad while it is pressed. Buttons take theirs from their [ButtonStyle]. */
     val PressedOverlay = Color.White.copy(alpha = 0.08f)
 
     /** Mic button fill while the phone microphone is streaming to the TV. */
-    val MicActiveFill = PillFill
+    val MicActiveFill = Accent
 
     /** Mic icon colour while the phone microphone is streaming to the TV. */
-    val MicActiveIcon = PillContent
+    val MicActiveIcon = OnAccent
 
     /** Background of the short status message shown under the top row. */
     val MessageFill = TopButtonFill
 
     /** Text colour of the short status message. */
     val MessageText = TextPrimary
-
-    /** Accent colour for switches, text fields and dialog buttons in Settings and dialogs. */
-    val Accent = PillFill
 
     /** Surface colour of dialogs, the device dropdown and Settings cards. */
     val Surface = TopButtonFill
@@ -119,6 +121,24 @@ object Tokens {
 
     /** Look of back, play/pause, mute, vol- and vol+. */
     val BottomButtonStyle = ButtonStyle(BottomButtonFill, BottomButtonStroke, BottomIcon)
+
+    /**
+     * How far the highlight moves away from a plain colour swap, 0 to 1. 0 = Home's fill is exactly
+     * the other buttons' icon colour and its icon exactly their fill; higher softens both.
+     */
+    const val HighlightShift = 0.08f
+
+    /**
+     * Look of Home and of the device pill while connected: the bottom buttons' colours inverted
+     * (see [invertedStyle]), so it follows whatever palette or theme is active.
+     */
+    val HighlightStyle: ButtonStyle = invertedStyle(BottomButtonStyle, HighlightShift)
+
+    /** Device pill and dropdown fill while connected (and while connecting). */
+    val PillFill: Color get() = HighlightStyle.fill
+
+    /** TV icon, device name and chevron colour on the connected pill. */
+    val PillContent: Color get() = HighlightStyle.icon
 
     /** Look of the mic button while the phone microphone is streaming. */
     val MicActiveStyle = ButtonStyle(MicActiveFill, BottomButtonStroke, MicActiveIcon)

@@ -88,7 +88,10 @@ Everything visual is in one file:
 Each value has a comment saying what it changes.
 
 - **Corners:** `ButtonCorner = 0.dp` makes the buttons square. Try `28.dp` for Google's look.
-- **Colours:** `Background`, `PillFill`, `DpadFill`, ...
+- **Colours:** `Background`, `DpadFill`, `BottomButtonFill`, ...
+- **Highlight:** Home and the connected device pill use `HighlightStyle`, the bottom buttons'
+  colours inverted (light fill, dark icon). It is worked out from the other colours, so it
+  follows them; `HighlightShift` sets how far it moves from an exact swap.
 - **Sizes and positions:** in *reference pixels*, the pixels of the 1084 x 2412 screenshot
   in `docs/reference/`. They are scaled with `dp = refPx * (screenWidthDp / 1084)`, so the
   layout looks the same on every phone. Multiply a dp value by 2.63 to get reference pixels.

@@ -11,9 +11,9 @@ import androidx.compose.runtime.Composable
 fun AndroidRemoteTheme(content: @Composable () -> Unit) {
     val colors = darkColorScheme(
         primary = Tokens.Accent,
-        onPrimary = Tokens.PillContent,
+        onPrimary = Tokens.OnAccent,
         secondary = Tokens.Accent,
-        onSecondary = Tokens.PillContent,
+        onSecondary = Tokens.OnAccent,
         secondaryContainer = Tokens.DpadCenterFill,
         onSecondaryContainer = Tokens.TextPrimary,
         background = Tokens.Background,

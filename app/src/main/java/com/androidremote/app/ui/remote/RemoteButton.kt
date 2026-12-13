@@ -80,6 +80,6 @@ fun RemoteButton(
         contentAlignment = Alignment.Center,
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = style.icon, modifier = Modifier.size(iconSize))
-        if (pressed) Box(Modifier.matchParentSize().background(Tokens.PressedOverlay))
+        if (pressed) Box(Modifier.matchParentSize().background(style.pressed))
     }
 }

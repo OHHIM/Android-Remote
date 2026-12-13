@@ -117,7 +117,7 @@ val RemoteButtons: List<RemoteButtonSpec> = listOf(
     ),
     RemoteButtonSpec(
         icon = Icons.Home, label = R.string.cd_home, bounds = Tokens.HomeButton, anchor = Anchor.Bottom,
-        action = ButtonAction.Key(KeyCodes.HOME),
+        action = ButtonAction.Key(KeyCodes.HOME), style = Tokens.HighlightStyle,
     ),
     RemoteButtonSpec(
         icon = Icons.PlayPause, label = R.string.cd_play_pause, bounds = Tokens.PlayPauseButton, anchor = Anchor.Bottom,
