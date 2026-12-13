@@ -157,7 +157,7 @@ Messages are length-prefixed protobuf; copy the framing from androidtvremote2.
 | Power | 26 |
 | Mic | Voice over the protocol if the protos support it (voice begin/payload/end with `RECORD_AUDIO`). Otherwise fall back to KEYCODE_SEARCH (84) to open voice search on the TV. Tell me which one you got working |
 
-- Close (X) closes the app, as in Google's app. **Changed:** the X is replaced by a Settings (gear) button in the same spot; Settings also stays in the dropdown, and system back closes the app.
+- Close (X) closes the app, as in Google's app. **Changed:** the X is replaced by a gear button in the same spot that opens the **TV's** settings (KEYCODE_SETTINGS, 176); the app's own Settings are in the dropdown, and system back closes the app.
 - Auto-reconnect with backoff (0.5 s → 5 s max) while the app is in the foreground. Reconnect straight away on `onResume` and on Wi-Fi change.
 
 ### 3.5 Wake from standby (the main reason this app exists)

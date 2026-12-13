@@ -18,6 +18,9 @@ object KeyCodes {
     const val MEDIA_PLAY_PAUSE = 85
     const val VOLUME_MUTE = 164
 
+    /** Opens the TV's own settings. */
+    const val SETTINGS = 176
+
     /** TV power toggle as sent by many TV remotes; some TVs handle it differently from [POWER]. */
     const val TV_POWER = 177
 
@@ -40,6 +43,7 @@ object KeyCodes {
             SEARCH -> "SEARCH"
             MEDIA_PLAY_PAUSE -> "MEDIA_PLAY_PAUSE"
             VOLUME_MUTE -> "VOLUME_MUTE"
+            SETTINGS -> "SETTINGS"
             TV_POWER -> "TV_POWER"
             SLEEP -> "SLEEP"
             else -> return "$keyCode"

@@ -192,7 +192,7 @@ object Tokens {
 
     // ---- Top row (reference px) ------------------------------------------------------------
 
-    /** Settings (gear) button bounds, where Google's remote has its close X. */
+    /** TV settings (gear) button bounds, where Google's remote has its close X. */
     val SettingsButton = RefRect(left = SideMargin, top = TopRowTop, width = TopRowHeight, height = TopRowHeight)
 
     /** Device pill bounds (TV icon + name). */
