@@ -1,6 +1,5 @@
 package com.androidremote.app.ui.remote
 
-import android.graphics.Bitmap
 import android.graphics.SurfaceTexture
 import android.os.SystemClock
 import android.view.Surface
@@ -10,7 +9,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
-import com.androidremote.app.live.BlackSwitch
 import com.androidremote.app.live.DragStepper
 import com.androidremote.app.R
 import com.androidremote.app.live.LiveSession
@@ -35,7 +32,6 @@ import com.androidremote.app.live.LiveState
 import com.androidremote.app.live.flickDelayMs
 import com.androidremote.app.live.flickKey
 import com.androidremote.app.live.flickPresses
-import com.androidremote.app.live.isBlackFrame
 import com.androidremote.app.tv.KeyCodes
 import com.androidremote.app.tv.KeyDirection
 import com.androidremote.app.ui.theme.LocalRefScale
@@ -45,22 +41,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * The TV's screen, decoded by [session] onto a TextureView. While [streaming], a small sample is
- * checked for black every [Tokens.LiveBlackCheckMs]; [onShowPicture] says whether the picture
- * should be shown (true) or the D-pad (false). The view stays in place either way, invisible
- * when hidden, so decoding and the check keep running.
+ * The TV's screen, decoded by [session] onto a TextureView. The view stays in place in both
+ * orientations, invisible unless [visible], so the stream keeps running when the phone turns.
  */
 @Composable
-fun LivePicture(
-    session: LiveSession,
-    streaming: Boolean,
-    visible: Boolean,
-    onShowPicture: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    var textureView by remember { mutableStateOf<TextureView?>(null) }
-    val currentOnShow by rememberUpdatedState(onShowPicture)
-
+fun LivePicture(session: LiveSession, visible: Boolean, modifier: Modifier = Modifier) {
     AndroidView(
         modifier = modifier,
         factory = { context ->
@@ -82,7 +67,7 @@ fun LivePicture(
                     override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = Unit
                     override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit
                 }
-            }.also { textureView = it }
+            }
         },
         update = { it.alpha = if (visible) 1f else 0f },
     )
@@ -90,33 +75,15 @@ fun LivePicture(
     DisposableEffect(Unit) {
         onDispose { session.setSurface(null) }
     }
-
-    LaunchedEffect(streaming) {
-        val switch = BlackSwitch(Tokens.LiveToDpadMs, Tokens.LiveToPictureMs)
-        currentOnShow(false)
-        if (!streaming) return@LaunchedEffect
-        val sample = Bitmap.createBitmap(Tokens.LiveSampleWidth, Tokens.LiveSampleHeight, Bitmap.Config.ARGB_8888)
-        val pixels = IntArray(Tokens.LiveSampleWidth * Tokens.LiveSampleHeight)
-        try {
-            while (true) {
-                delay(Tokens.LiveBlackCheckMs)
-                val view = textureView ?: continue
-                if (!view.isAvailable) continue
-                view.getBitmap(sample)
-                sample.getPixels(pixels, 0, sample.width, 0, 0, sample.width, sample.height)
-                currentOnShow(switch.update(isBlackFrame(pixels), SystemClock.uptimeMillis()))
-            }
-        } finally {
-            sample.recycle()
-        }
-    }
 }
 
 /**
- * Touch layer over the live picture: a drag sends arrow presses (one per [Tokens.LiveDragStep]),
- * a fast release a few more, a tap OK, and a hold a long OK. With [multiFinger], a two-finger tap
- * is Back, a two-finger hold Home and a three-finger tap Play/Pause. [onTouch] is told about every
- * touch (the fading buttons use it).
+ * Touch layer over the live picture. A drag sends arrow presses (one per [Tokens.LiveDragStep])
+ * in the opposite direction, like scrolling a list: drag up and the TV moves down. A fast release
+ * sends a few more. With [onTouchTv], a tap taps the TV's screen at the same spot and a hold
+ * presses there until release (positions as fractions of the picture); without it a tap is OK and
+ * a hold a long OK. With [multiFinger], a two-finger tap is Back, a two-finger hold Home and a
+ * three-finger tap Play/Pause. [onTouch] is told about every touch (the fading buttons use it).
  */
 @Composable
 fun LiveGestures(
@@ -125,6 +92,7 @@ fun LiveGestures(
     modifier: Modifier = Modifier,
     multiFinger: Boolean = false,
     onTouch: () -> Unit = {},
+    onTouchTv: ((xFraction: Float, yFraction: Float, down: Boolean) -> Unit)? = null,
 ) {
     val scale = LocalRefScale.current
     val density = LocalDensity.current
@@ -132,6 +100,7 @@ fun LiveGestures(
     val hapticTick by rememberUpdatedState(LocalHapticTick.current)
     val currentOnKey by rememberUpdatedState(onKey)
     val currentOnTouch by rememberUpdatedState(onTouch)
+    val currentOnTouchTv by rememberUpdatedState(onTouchTv)
     val scope = rememberCoroutineScope()
     var flick by remember { mutableStateOf<Job?>(null) }
 
@@ -146,6 +115,9 @@ fun LiveGestures(
             .pointerInput(stepPx, multiFinger) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
+                    val tv = currentOnTouchTv
+                    val xFraction = down.position.x / size.width.coerceAtLeast(1)
+                    val yFraction = down.position.y / size.height.coerceAtLeast(1)
                     currentOnTouch()
                     flick?.cancel()
                     val stepper = DragStepper(stepPx)
@@ -165,7 +137,12 @@ fun LiveGestures(
                         }
                         if (event == null) {
                             holding = true
-                            press(KeyCodes.DPAD_CENTER, KeyDirection.START_LONG)
+                            if (tv != null) {
+                                hapticTick()
+                                tv(xFraction, yFraction, true)
+                            } else {
+                                press(KeyCodes.DPAD_CENTER, KeyDirection.START_LONG)
+                            }
                             continue
                         }
                         currentOnTouch()
@@ -191,14 +168,20 @@ fun LiveGestures(
                         velocity.addPosition(change.uptimeMillis, change.position)
                         if (!change.pressed) {
                             when {
+                                holding && tv != null -> tv(xFraction, yFraction, false)
                                 holding -> press(KeyCodes.DPAD_CENTER, KeyDirection.END_LONG)
+                                !dragging && tv != null -> {
+                                    hapticTick()
+                                    tv(xFraction, yFraction, true)
+                                    tv(xFraction, yFraction, false)
+                                }
                                 !dragging -> press(KeyCodes.DPAD_CENTER)
                                 else -> {
                                     val v = velocity.calculateVelocity()
                                     val speed = with(density) { kotlin.math.hypot(v.x, v.y).toDp().value }
                                     val count = flickPresses(speed)
                                     if (count > 0) {
-                                        val key = flickKey(v.x, v.y)
+                                        val key = flickKey(-v.x, -v.y)
                                         flick = scope.launch {
                                             repeat(count) { i ->
                                                 delay(flickDelayMs(i))
@@ -214,7 +197,8 @@ fun LiveGestures(
                         val delta = change.positionChange()
                         moved += delta
                         if (!dragging && !holding && moved.getDistance() > viewConfiguration.touchSlop) dragging = true
-                        if (dragging) stepper.drag(delta.x, delta.y).forEach { press(it) }
+                        // Inverted, like scrolling a list.
+                        if (dragging) stepper.drag(-delta.x, -delta.y).forEach { press(it) }
                         change.consume()
                     }
                 }

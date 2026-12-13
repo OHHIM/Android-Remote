@@ -144,3 +144,14 @@ Class internals, coroutine structure, how the reader dispatches, decoder buffer 
   fade** (the same grid, shown on touch, hidden 3 s after the last touch), **Gestures only**
   (two-finger tap = Back, two-finger hold = Home, three-finger tap = Play/Pause).
 - Power, the TV pill and the gear stay portrait-only.
+
+## Addendum 2 (2026-12-14, from first use on the TV)
+- Video does show on this TV (no hardware-layer black), and the owner wants live view only as a
+  full-screen landscape tool: portrait never shows the picture, and the black-picture swap is
+  removed. The picture view stays in the layout (invisible) in portrait so rotation is instant.
+- Rotation ignores the auto-rotate lock (SCREEN_ORIENTATION_SENSOR) while live view is on.
+- Drags are inverted (drag up = arrow down, like scrolling a list).
+- Taps go to the TV's screen at the same spot: the scrcpy server runs with control=true
+  (clipboard_autosync=false) and the app sends INJECT_TOUCH_EVENT messages (32 bytes, scrcpy 5.1
+  control_msg.c) sized to the current video, as a generic finger (pointer id -2). A hold keeps the
+  finger down until release.

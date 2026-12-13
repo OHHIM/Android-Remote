@@ -37,3 +37,37 @@ fun parseScrcpyHeader(header: ByteArray): ScrcpyHeader {
         ptsUs = if (config) 0 else ptsAndFlags and PTS_MASK,
     )
 }
+
+/** scrcpy control message type for a touch (ControlMessage.TYPE_INJECT_TOUCH_EVENT). */
+private const val CONTROL_INJECT_TOUCH = 2
+
+/** Pointer id scrcpy uses for a finger that is not a mouse (SC_POINTER_ID_GENERIC_FINGER). */
+private const val POINTER_GENERIC_FINGER = -2L
+
+/** MotionEvent actions sent in touch messages. */
+const val TOUCH_DOWN = 0
+const val TOUCH_UP = 1
+
+/**
+ * A 32-byte scrcpy touch message (big-endian, scrcpy 5.1 control_msg.c): type, action,
+ * pointer id, x, y, the video width and height the position refers to (the server ignores a
+ * touch whose size is not the current video size), pressure (u16 fixed point), action button
+ * and buttons (both 0 for a finger).
+ */
+fun scrcpyTouchMessage(action: Int, x: Int, y: Int, videoWidth: Int, videoHeight: Int): ByteArray =
+    ByteBuffer.allocate(32).apply {
+        put(CONTROL_INJECT_TOUCH.toByte())
+        put(action.toByte())
+        putLong(POINTER_GENERIC_FINGER)
+        putInt(x)
+        putInt(y)
+        putShort(videoWidth.toShort())
+        putShort(videoHeight.toShort())
+        putShort(if (action == TOUCH_UP) 0.toShort() else 0xFFFF.toShort())
+        putInt(0)
+        putInt(0)
+    }.array()
+
+/** The video pixel for a touch at ([xFraction], [yFraction]) of the picture (0–1), kept inside it. */
+fun touchPoint(xFraction: Float, yFraction: Float, videoWidth: Int, videoHeight: Int): Pair<Int, Int> =
+    (xFraction.coerceIn(0f, 1f) * (videoWidth - 1)).toInt() to (yFraction.coerceIn(0f, 1f) * (videoHeight - 1)).toInt()

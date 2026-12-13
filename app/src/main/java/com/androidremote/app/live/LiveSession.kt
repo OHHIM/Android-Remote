@@ -13,6 +13,8 @@ import com.androidremote.app.tv.cancellableIo
 import com.androidremote.app.tv.describe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -61,6 +63,10 @@ class LiveSession(
     val state: StateFlow<LiveState> = _state.asStateFlow()
 
     private val key = AdbKey()
+    /** Touches waiting to go to the TV, in order. Dropped when no picture is streaming. */
+    private val touches = Channel<ByteArray>(capacity = 64)
+    /** Size of the streamed picture, which touch positions refer to; null before the first picture. */
+    @Volatile private var videoSize: Pair<Int, Int>? = null
     private val server = ScrcpyServer { context.assets.open(SCRCPY_ASSET).use { it.readBytes() } }
     private val target = MutableStateFlow<Target?>(null)
     private val surface = MutableStateFlow<Surface?>(null)
@@ -86,6 +92,17 @@ class LiveSession(
     fun setSurface(surface: Surface?) { this.surface.value = surface }
 
     fun setActive(active: Boolean) { this.active.value = active }
+
+    /**
+     * Touches the TV's screen at ([xFraction], [yFraction]) of the picture (0–1): [down] puts the
+     * finger down, otherwise lifts it. Ignored while no picture is streaming.
+     */
+    fun touch(xFraction: Float, yFraction: Float, down: Boolean) {
+        val (width, height) = videoSize ?: return
+        if (_state.value != LiveState.Streaming) return
+        val (x, y) = touchPoint(xFraction, yFraction, width, height)
+        touches.trySend(scrcpyTouchMessage(if (down) TOUCH_DOWN else TOUCH_UP, x, y, width, height))
+    }
 
     private suspend fun runWithRetries(target: Target, surface: Surface) {
         var streamed = false
@@ -120,7 +137,7 @@ class LiveSession(
         var streams: ScrcpyStreams? = null
         try {
             _state.value = LiveState.Connecting
-            adb = AdbConnection.connect(
+            val connection = AdbConnection.connect(
                 host = target.host,
                 port = ADB_PORT,
                 network = target.network,
@@ -132,11 +149,23 @@ class LiveSession(
                 },
                 trace = trace,
             )
+            adb = connection
             _state.value = LiveState.Starting
-            val started = server.start(adb, MAX_SIZE, MAX_FPS, BIT_RATE, trace)
+            val started = server.start(connection, MAX_SIZE, MAX_FPS, BIT_RATE, trace)
             streams = started
-            return adb.cancellableIo { stream(started.video.input, surface) }
+            while (touches.tryReceive().isSuccess) Unit // old touches from an earlier stream
+            return coroutineScope {
+                val sender = launch {
+                    for (message in touches) runCatching { started.control.write(message) }
+                }
+                try {
+                    connection.cancellableIo { stream(started.video.input, surface) }
+                } finally {
+                    sender.cancel()
+                }
+            }
         } finally {
+            videoSize = null
             streams?.close()
             adb?.close()
         }
@@ -157,6 +186,7 @@ class LiveSession(
                         is ScrcpyHeader.Session -> {
                             trace("Live view: picture ${parsed.width}x${parsed.height}")
                             decoder.onSession(parsed.width, parsed.height)
+                            videoSize = parsed.width to parsed.height
                             _state.value = LiveState.Streaming
                             streamed = true
                         }

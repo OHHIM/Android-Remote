@@ -95,20 +95,20 @@ device dropdown. Use the system back gesture to close the app.
 
 ### Live view (debug)
 
-**Settings → Live view (debug)** shows the TV's screen in place of the D-pad, so you can see
-where you are while you steer. Drag on the picture for arrow presses (a quick flick sends a
-few more), tap for OK, hold for a long OK; the other buttons stay as they are. It is for
-finding your way, not for watching: there is no sound, and playing video usually shows as
-black because the TV draws video on a layer that screen capture cannot see. When the picture
-stays black for about 1.5 s (video playing, TV in standby) the D-pad comes back by itself, and
-the picture returns about 1 s after the screen shows something again.
+With **Settings → Live view (debug)** on, turn the phone sideways and the TV's screen fills the
+phone (it turns even with auto-rotate locked); portrait always stays the normal remote. On the
+picture:
 
-**Full screen:** with live view on, turn the phone sideways and the TV's picture fills the
-screen (portrait stays the remote; the phone's auto-rotate setting applies). **Settings → Live
-view → Full-screen buttons** picks how the other buttons are reached there: *Side buttons*
-(Back, Home, Play/Pause and volume beside the picture), *Buttons that fade* (the same, shown on
-touch and hidden after 3 s) or *Gestures only* (two-finger tap = Back, two-finger hold = Home,
-three-finger tap = Play/Pause; the phone's volume keys do volume).
+- **Tap** taps the TV's screen at that spot, **hold** presses there until you let go (through
+  scrcpy's touch control; TV apps that only react to the D-pad may ignore touches).
+- **Drag** sends arrow presses in the opposite direction, like scrolling a list: drag up and the
+  TV moves down. A quick flick sends a few more.
+
+**Settings → Live view → Full-screen buttons** picks how the other buttons are reached: *Side
+buttons* (Back, Home, Play/Pause and volume beside the picture), *Buttons that fade* (the same,
+shown on touch and hidden after 3 s) or *Gestures only* (two-finger tap = Back, two-finger hold =
+Home, three-finger tap = Play/Pause). The phone's volume keys always do volume. There is no
+sound; the picture is for finding your way.
 
 It needs network debugging (ADB on port 5555) on the TV. The first time, the TV asks
 "Allow USB debugging?": pick **Always allow** with the D-pad. The app sends the scrcpy

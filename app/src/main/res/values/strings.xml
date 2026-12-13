@@ -86,7 +86,7 @@
     <string name="update_failed">Couldn\'t update. Check your internet connection and try again.</string>
     <string name="settings_live_view_section">Live view</string>
     <string name="settings_live_view">Live view (debug)</string>
-    <string name="settings_live_view_hint">Shows the TV\'s screen in place of the D-pad: drag for arrows, tap for OK, hold for a long OK. Needs network debugging on the TV (port 5555); the TV asks once to allow it. Playing video shows as black, so the D-pad comes back while something plays.</string>
+    <string name="settings_live_view_hint">Turn the phone sideways to see the TV\'s screen full screen (portrait stays the remote). Tap to tap there on the TV, hold to press there, drag to move (inverted, like scrolling). Needs network debugging on the TV (port 5555); the TV asks once to allow it.</string>
     <string name="live_status_off">Waiting for the remote screen and a TV.</string>
     <string name="live_status_connecting">Connecting to the TV over ADB…</string>
     <string name="live_status_starting">Starting the picture…</string>
@@ -99,10 +99,10 @@
     <string name="full_screen_side">Side buttons</string>
     <string name="full_screen_fading">Buttons that fade</string>
     <string name="full_screen_gestures">Gestures only</string>
-    <string name="full_screen_side_hint">Turn the phone sideways for the TV full screen. Back, Home, Play/Pause and volume sit beside the picture.</string>
-    <string name="full_screen_fading_hint">Turn the phone sideways for the TV full screen. The buttons show when you touch the screen and hide after 3 seconds.</string>
-    <string name="full_screen_gestures_hint">Turn the phone sideways for the TV full screen. Two-finger tap: Back. Two-finger hold: Home. Three-finger tap: Play/Pause. Phone volume keys: volume.</string>
-    <string name="cd_live_view">TV screen. Drag for arrows, tap for OK.</string>
+    <string name="full_screen_side_hint">Back, Home, Play/Pause and volume sit beside the picture.</string>
+    <string name="full_screen_fading_hint">The buttons show when you touch the screen and hide after 3 seconds.</string>
+    <string name="full_screen_gestures_hint">Two-finger tap: Back. Two-finger hold: Home. Three-finger tap: Play/Pause. Phone volume keys: volume.</string>
+    <string name="cd_live_view">TV screen. Tap to tap the TV here, drag to move.</string>
     <string name="settings_debug">Debug</string>
     <string name="settings_connection_log">Connection log</string>
     <string name="settings_connection_log_empty">Nothing yet.</string>

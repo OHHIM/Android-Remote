@@ -209,33 +209,17 @@ fun RemoteScreen(
         CompositionLocalProvider(LocalRefScale provides scale) {
             SystemBarsHidden(fullScreen)
 
-            // Live view (debug). The picture comes first and in the same place in both
-            // orientations, so the same view (and stream) survives turning the phone.
-            var showPicture by remember { mutableStateOf(false) }
+            // Live view (debug): only in landscape. The picture comes first and stays in the layout
+            // (invisible) in portrait, so the same view and stream survive turning the phone.
             val fullScreenLayout = fullScreenLayout(maxWidth, maxHeight, withButtons = fullScreenButtons != FullScreenButtons.Gestures)
-            val portraitPicture: Modifier = run {
-                val available = min(dpadCenterY - topRowBottom - gap, bottomRowsTop - dpadCenterY - gap) * 2
-                var pictureWidth = maxWidth - scale.dp(Tokens.SideMargin) * 2
-                var pictureHeight = pictureWidth * 9f / 16f
-                if (pictureHeight > available) {
-                    pictureHeight = available.coerceAtLeast(0.dp)
-                    pictureWidth = pictureHeight * 16f / 9f
-                }
-                Modifier
-                    .offset(x = (maxWidth - pictureWidth) / 2, y = dpadCenterY - pictureHeight / 2)
-                    .size(pictureWidth, pictureHeight)
-            }
             if (live != null) {
                 LivePicture(
                     session = live,
-                    streaming = liveState == LiveState.Streaming,
-                    // Full screen always shows the picture; portrait swaps to the D-pad while it is black.
-                    visible = fullScreen || showPicture,
-                    onShowPicture = { showPicture = it },
+                    visible = fullScreen,
                     modifier = if (fullScreen) {
                         Modifier.offset(fullScreenLayout.picture.x, fullScreenLayout.picture.y).size(fullScreenLayout.pictureSize)
                     } else {
-                        portraitPicture
+                        Modifier.offset(x = (maxWidth - dpadDiameter) / 2, y = dpadCenterY - dpadDiameter / 2).size(dpadDiameter)
                     },
                 )
             }
@@ -247,6 +231,7 @@ fun RemoteScreen(
                     liveState = liveState,
                     onButton = onButton,
                     onLiveKey = onLiveKey,
+                    onTouchTv = { x, y, down -> live?.touch(x, y, down) },
                 )
             } else {
                 for (spec in RemoteButtons) {
@@ -268,15 +253,11 @@ fun RemoteScreen(
                     deviceMenu()
                 }
 
-                if (live != null && showPicture) {
-                    LiveGestures(onKey = onLiveKey, description = stringResource(R.string.cd_live_view), modifier = portraitPicture)
-                } else {
-                    Dpad(
-                        diameter = dpadDiameter,
-                        onPress = onDpad,
-                        modifier = Modifier.offset(x = (maxWidth - dpadDiameter) / 2, y = dpadCenterY - dpadDiameter / 2),
-                    )
-                }
+                Dpad(
+                    diameter = dpadDiameter,
+                    onPress = onDpad,
+                    modifier = Modifier.offset(x = (maxWidth - dpadDiameter) / 2, y = dpadCenterY - dpadDiameter / 2),
+                )
 
                 StatusMessage(
                     text = state.message?.let { stringResource(it.text) },

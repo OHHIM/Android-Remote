@@ -67,12 +67,12 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
         controller.clearMessage(message.id)
     }
 
-    // Portrait is the remote; with live view on the phone may turn (following its auto-rotate
-    // setting), and landscape shows the TV full screen.
+    // Portrait is the remote; with live view on the phone may turn (even with auto-rotate locked),
+    // and landscape shows the TV full screen.
     val activity = context as? Activity
     LaunchedEffect(state.settings.liveView) {
         activity?.requestedOrientation = if (state.settings.liveView) {
-            ActivityInfo.SCREEN_ORIENTATION_USER
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR
         } else {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }

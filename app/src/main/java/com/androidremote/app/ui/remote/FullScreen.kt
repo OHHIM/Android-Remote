@@ -88,6 +88,7 @@ fun FullScreenControls(
     liveState: LiveState,
     onButton: (ButtonAction, PressEvent) -> Unit,
     onLiveKey: (Int, KeyDirection) -> Unit,
+    onTouchTv: (xFraction: Float, yFraction: Float, down: Boolean) -> Unit,
 ) {
     var lastTouch by remember { mutableLongStateOf(0L) }
     var panelShown by remember(buttons) { mutableStateOf(buttons == FullScreenButtons.Side) }
@@ -110,6 +111,7 @@ fun FullScreenControls(
         modifier = pictureModifier,
         multiFinger = buttons == FullScreenButtons.Gestures,
         onTouch = ::touched,
+        onTouchTv = onTouchTv,
     )
 
     if (liveState != LiveState.Streaming) {

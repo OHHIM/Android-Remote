@@ -22,8 +22,8 @@ const val SCRCPY_DEVICE_PATH = "/data/local/tmp/scrcpy-server.jar"
 fun scrcpySocketName(scid: Int): String = "scrcpy_%08x".format(scid)
 
 /**
- * The shell command that starts the server: video only, no control, no audio, and never
- * turning the screen on or keeping it awake.
+ * The shell command that starts the server: video and touch control, no audio, no clipboard
+ * sync, and never turning the screen on or keeping it awake.
  */
 fun scrcpyServerCommand(scid: Int, maxSize: Int, maxFps: Int, bitRate: Int): String = listOf(
     "CLASSPATH=$SCRCPY_DEVICE_PATH",
@@ -35,7 +35,8 @@ fun scrcpyServerCommand(scid: Int, maxSize: Int, maxFps: Int, bitRate: Int): Str
     "log_level=warn",
     "video=true",
     "audio=false",
-    "control=false",
+    "control=true",
+    "clipboard_autosync=false",
     "tunnel_forward=true",
     "send_device_meta=false",
     "send_dummy_byte=false",
@@ -49,9 +50,10 @@ fun scrcpyServerCommand(scid: Int, maxSize: Int, maxFps: Int, bitRate: Int): Str
     "cleanup=true",
 ).joinToString(" ")
 
-/** A running server: [video] carries the stream; closing it and [process] stops the server. */
-class ScrcpyStreams(val process: AdbStream, val video: AdbStream) {
+/** A running server: [video] carries the stream, [control] takes touches; closing them and [process] stops it. */
+class ScrcpyStreams(val process: AdbStream, val video: AdbStream, val control: AdbStream) {
     fun close() {
+        runCatching { control.close() }
         runCatching { video.close() }
         runCatching { process.close() }
     }
@@ -79,11 +81,21 @@ class ScrcpyServer(private val serverBytes: () -> ByteArray) {
         val process = adb.open("exec:" + scrcpyServerCommand(scid, maxSize, maxFps, bitRate))
         val socket = "localabstract:" + scrcpySocketName(scid)
         repeat(CONNECT_ATTEMPTS) {
-            try {
-                return ScrcpyStreams(process, adb.open(socket))
+            val video = try {
+                adb.open(socket)
             } catch (_: IOException) {
                 delay(CONNECT_RETRY_MS)
+                return@repeat
             }
+            // The server accepts the video socket first, then the control socket on the same name.
+            val control = try {
+                adb.open(socket)
+            } catch (e: IOException) {
+                video.close()
+                process.close()
+                throw IOException("The scrcpy server did not accept its control socket", e)
+            }
+            return ScrcpyStreams(process, video, control)
         }
         process.close()
         throw IOException("The scrcpy server did not start")
