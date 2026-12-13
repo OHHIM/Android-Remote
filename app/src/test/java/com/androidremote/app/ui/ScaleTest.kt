@@ -16,7 +16,7 @@ class ScaleTest {
     @Test
     fun `reference pixels match the dp guide values on a 412 dp screen`() {
         assertEquals(348.1f, refPxToDp(Tokens.DpadDiameter, 412f), 0.1f) // D-pad, about 348 dp
-        assertEquals(79.8f, refPxToDp(Tokens.BackButton.width, 412f), 0.1f) // back, about 80 dp
+        assertEquals(79.8f, refPxToDp(210f, 412f), 0.1f) // the reference's back button, about 80 dp
         assertEquals(0f, refPxToDp(0f, 412f), 0f)
     }
 

@@ -71,7 +71,10 @@ sealed interface ButtonAction {
     /** Toggles power, or wakes the TV when it is not reachable. */
     data object Power : ButtonAction
 
-    /** Hold to talk to the TV. */
+    /**
+     * Hold to talk to the TV. Not on the remote by default (Play/Pause took its place); to bring it
+     * back, add a button with `icon = Icons.Mic, label = R.string.cd_mic, action = ButtonAction.Mic`.
+     */
     data object Mic : ButtonAction
 }
 
@@ -117,8 +120,8 @@ val RemoteButtons: List<RemoteButtonSpec> = listOf(
         action = ButtonAction.Key(KeyCodes.HOME),
     ),
     RemoteButtonSpec(
-        icon = Icons.Mic, label = R.string.cd_mic, bounds = Tokens.MicButton, anchor = Anchor.Bottom,
-        action = ButtonAction.Mic,
+        icon = Icons.PlayPause, label = R.string.cd_play_pause, bounds = Tokens.PlayPauseButton, anchor = Anchor.Bottom,
+        action = ButtonAction.Key(KeyCodes.MEDIA_PLAY_PAUSE),
     ),
     RemoteButtonSpec(
         icon = Icons.VolumeOff, label = R.string.cd_mute, bounds = Tokens.MuteButton, anchor = Anchor.Bottom,

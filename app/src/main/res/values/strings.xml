@@ -9,6 +9,7 @@
     <!-- Button descriptions for screen readers -->
     <string name="cd_close">Close</string>
     <string name="cd_settings">Settings</string>
+    <string name="cd_play_pause">Play or pause</string>
     <string name="cd_power">Power</string>
     <string name="cd_back">Back</string>
     <string name="cd_home">Home</string>

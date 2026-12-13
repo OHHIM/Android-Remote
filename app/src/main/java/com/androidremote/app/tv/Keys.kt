@@ -15,6 +15,7 @@ object KeyCodes {
     const val VOLUME_DOWN = 25
     const val POWER = 26
     const val SEARCH = 84
+    const val MEDIA_PLAY_PAUSE = 85
     const val VOLUME_MUTE = 164
 
     /** TV power toggle as sent by many TV remotes; some TVs handle it differently from [POWER]. */
@@ -37,6 +38,7 @@ object KeyCodes {
             VOLUME_DOWN -> "VOLUME_DOWN"
             POWER -> "POWER"
             SEARCH -> "SEARCH"
+            MEDIA_PLAY_PAUSE -> "MEDIA_PLAY_PAUSE"
             VOLUME_MUTE -> "VOLUME_MUTE"
             TV_POWER -> "TV_POWER"
             SLEEP -> "SLEEP"

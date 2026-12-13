@@ -69,7 +69,7 @@ object Tokens {
     /** The four chevrons on the D-pad. */
     val DpadArrow = DpadCenterFill
 
-    /** Fill of back, home, mic, mute, vol- and vol+. */
+    /** Fill of back, play/pause, mute, vol- and vol+. */
     val BottomButtonFill = Color(0xFF1B1B1B)
 
     /** Thin edge around the bottom buttons. */
@@ -117,7 +117,7 @@ object Tokens {
     /** Look of the settings and power buttons. */
     val TopButtonStyle = ButtonStyle(TopButtonFill, TopButtonStroke, TopIcon)
 
-    /** Look of back, home, mic, mute, vol- and vol+. */
+    /** Look of back, play/pause, mute, vol- and vol+. */
     val BottomButtonStyle = ButtonStyle(BottomButtonFill, BottomButtonStroke, BottomIcon)
 
     /** Look of the mic button while the phone microphone is streaming. */
@@ -140,7 +140,7 @@ object Tokens {
     /** Space between the screen's left and right edges and the outermost buttons. */
     const val SideMargin = 63f
 
-    /** Gap between buttons that sit side by side as a group (pill and dropdown, mute and the volume pair). */
+    /** Gap between the device pill and its dropdown. */
     const val GroupGap = 8f
 
     /** Height of every button in the top row (settings, device pill, dropdown, power). */
@@ -149,10 +149,10 @@ object Tokens {
     /** Top edge of the top row. */
     const val TopRowTop = 158f
 
-    /** Height of back, home and mic. */
+    /** Height of back, home and play/pause. */
     const val BottomRow1Height = 210f
 
-    /** Top edge of back, home and mic. */
+    /** Top edge of back, home and play/pause. */
     const val BottomRow1Top = 1866f
 
     /** Height of mute, vol- and vol+. */
@@ -161,8 +161,14 @@ object Tokens {
     /** Top edge of mute, vol- and vol+. */
     const val BottomRow2Top = 2160f
 
-    /** Width of back, mic and mute, so the left and right columns line up. */
-    const val SideColumnWidth = 210f
+    /** Space between the three buttons of each bottom row. */
+    const val BottomGap = 32f
+
+    /** Width of every bottom-row button: three equal columns between the side margins. */
+    const val BottomColumnWidth = (RefWidthPx - 2 * SideMargin - 2 * BottomGap) / 3f
+
+    /** Left edge of bottom-row column 0, 1 or 2. Both rows use the same columns, so they line up. */
+    fun bottomColumnLeft(column: Int): Float = SideMargin + column * (BottomColumnWidth + BottomGap)
 
     // ---- Top row (reference px) ------------------------------------------------------------
 
@@ -224,26 +230,22 @@ object Tokens {
     // (RefHeightPx - top) matters, so they stay put on taller or shorter phones.
 
     /** Back button bounds. */
-    val BackButton = RefRect(left = SideMargin, top = BottomRow1Top, width = SideColumnWidth, height = BottomRow1Height)
+    val BackButton = RefRect(left = bottomColumnLeft(0), top = BottomRow1Top, width = BottomColumnWidth, height = BottomRow1Height)
 
     /** Home button bounds. */
-    val HomeButton = RefRect(left = (RefWidthPx - 336f) / 2f, top = BottomRow1Top, width = 336f, height = BottomRow1Height)
+    val HomeButton = RefRect(left = bottomColumnLeft(1), top = BottomRow1Top, width = BottomColumnWidth, height = BottomRow1Height)
 
-    /** Mic button bounds. */
-    val MicButton = RefRect(left = RefWidthPx - SideMargin - SideColumnWidth, top = BottomRow1Top, width = SideColumnWidth, height = BottomRow1Height)
+    /** Play/Pause button bounds (where Google's remote has its mic). */
+    val PlayPauseButton = RefRect(left = bottomColumnLeft(2), top = BottomRow1Top, width = BottomColumnWidth, height = BottomRow1Height)
 
     /** Mute button bounds. */
-    val MuteButton = RefRect(left = SideMargin, top = BottomRow2Top, width = SideColumnWidth, height = BottomRow2Height)
-
-    /** Width of vol- and vol+: they split the space right of mute equally. */
-    private val VolumeButtonWidth: Float
-        get() = (RefWidthPx - 2 * SideMargin - SideColumnWidth - 2 * GroupGap) / 2f
+    val MuteButton = RefRect(left = bottomColumnLeft(0), top = BottomRow2Top, width = BottomColumnWidth, height = BottomRow2Height)
 
     /** Vol- button bounds. */
-    val VolDownButton = RefRect(left = MuteButton.right + GroupGap, top = BottomRow2Top, width = VolumeButtonWidth, height = BottomRow2Height)
+    val VolDownButton = RefRect(left = bottomColumnLeft(1), top = BottomRow2Top, width = BottomColumnWidth, height = BottomRow2Height)
 
     /** Vol+ button bounds. */
-    val VolUpButton = RefRect(left = VolDownButton.right + GroupGap, top = BottomRow2Top, width = VolumeButtonWidth, height = BottomRow2Height)
+    val VolUpButton = RefRect(left = bottomColumnLeft(2), top = BottomRow2Top, width = BottomColumnWidth, height = BottomRow2Height)
 
     /** Smallest gap kept between the lowest button and the navigation bar on phones with a tall nav bar. */
     const val BottomMinGapAboveNavBar = 16f
@@ -268,7 +270,7 @@ object Tokens {
     /** Power icon size. */
     const val IconPower = 64f
 
-    /** Icon size on back, home, mic, vol- and vol+. */
+    /** Icon size on back, home, play/pause, vol- and vol+. */
     const val IconBottom = 84.5f
 
     /** Mute icon size. */

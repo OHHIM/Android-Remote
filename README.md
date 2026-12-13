@@ -71,12 +71,13 @@ disconnect, power state the TV reports, and key sent.
 | D-pad, OK, Back | key press | long press |
 | Vol-, Vol+ | one step | repeats |
 | Home, Mute | key press | |
+| Play/Pause | play or pause (KEYCODE_MEDIA_PLAY_PAUSE) | |
 | Power | power toggle, or wake | |
-| Mic | | hold to talk (phone microphone is streamed to the TV) |
 | Gear (top left) | opens Settings | |
 
-The Mic button needs the microphone permission. Without it, or on a TV without voice
-support, it opens the TV's own voice search instead. The phone's volume keys control the TV
+The two bottom rows are three equal columns each. The mic button was replaced by Play/Pause;
+its hold-to-talk code is still there (see `ButtonAction.Mic` in `RemoteScreen.kt` to add it
+back). The phone's volume keys control the TV
 while the app is open (can be turned off in Settings). Settings also stays in the device
 dropdown. Use the system back gesture to close the app.
 
