@@ -20,6 +20,19 @@ class AppShortcutTest {
     }
 
     @Test
+    fun `colours survive storing, including white and black`() {
+        val app = AppShortcut("com.stremio.one", "Stremio", background = 0xFF7B5BF5.toInt(), text = 0xFFFFFFFF.toInt())
+        assertEquals(app, AppShortcut.decode(app.encode()))
+        val dark = AppShortcut("a.b", "B", background = 0xFF000000.toInt(), text = null)
+        assertEquals(dark, AppShortcut.decode(dark.encode()))
+    }
+
+    @Test
+    fun `older stored buttons without colours still load`() {
+        assertEquals(AppShortcut("com.x.y", "Name"), AppShortcut.decode("com.x.y|Name"))
+    }
+
+    @Test
     fun `nothing stored is no app`() {
         assertNull(AppShortcut.decode(null))
         assertNull(AppShortcut.decode(""))

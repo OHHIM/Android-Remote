@@ -24,6 +24,7 @@ import com.androidremote.app.R
 import com.androidremote.app.RemoteController
 import com.androidremote.app.tv.KeyCodes
 import com.androidremote.app.live.LiveSession
+import com.androidremote.app.playIconColors
 import com.androidremote.app.tvApps
 import com.androidremote.app.tvSettings
 import com.androidremote.app.ui.remote.AppSlot
@@ -173,6 +174,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                 onCheckForUpdates = { updater.check(installWhenReady = true) },
                 liveState = liveState,
                 loadApps = { context.tvApps.list(onApprovalNeeded = { controller.show(R.string.tv_settings_allow_debugging) }) },
+                fetchColors = { context.playIconColors.fetch(it) },
                 log = log,
             )
         }

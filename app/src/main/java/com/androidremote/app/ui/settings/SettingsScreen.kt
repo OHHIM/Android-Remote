@@ -55,6 +55,7 @@ import com.androidremote.app.ui.DebugReport
 import com.androidremote.app.ui.icons.Icons
 import com.androidremote.app.data.FullScreenButtons
 import com.androidremote.app.live.LiveState
+import com.androidremote.app.tv.AppColors
 import com.androidremote.app.tv.TvApp
 import com.androidremote.app.ui.remote.liveStatusText
 import com.androidremote.app.ui.theme.Tokens
@@ -78,6 +79,7 @@ fun SettingsScreen(
     onCheckForUpdates: () -> Unit,
     liveState: LiveState,
     loadApps: suspend () -> List<TvApp> = { emptyList() },
+    fetchColors: suspend (String) -> AppColors? = { null },
     log: List<String> = emptyList(),
 ) {
     BackHandler(onBack = onBack)
@@ -179,7 +181,7 @@ fun SettingsScreen(
 
         SectionTitle(stringResource(R.string.settings_skin_section))
         Card {
-            SkinSettings(settings, onSettingsChange, loadApps)
+            SkinSettings(settings, onSettingsChange, loadApps, fetchColors)
         }
 
         SectionTitle(stringResource(R.string.settings_live_view_section))

@@ -99,17 +99,37 @@ enum class RemoteSkin {
     Tcl,
 }
 
-/** One of the TCL skin's two app buttons: the app's package on the TV and the name on the button. */
-data class AppShortcut(val packageName: String, val label: String) {
-    /** Stored as "package|label"; a label cannot hold "|" or a new line. */
-    fun encode(): String = packageName + "|" + label.replace("|", " ").replace("\n", " ")
+/**
+ * One of the TCL skin's two app buttons: the app's package on the TV, the name on the button and
+ * its colours (ARGB). Null colours mean "from the app's icon" (fetched when the app is chosen).
+ */
+data class AppShortcut(
+    val packageName: String,
+    val label: String,
+    val background: Int? = null,
+    val text: Int? = null,
+) {
+    /** Stored as "package|label|background|text" (colours in hex); a label cannot hold "|" or a new line. */
+    fun encode(): String = listOf(
+        packageName,
+        label.replace("|", " ").replace("\n", " "),
+        background?.let { Integer.toHexString(it) }.orEmpty(),
+        text?.let { Integer.toHexString(it) }.orEmpty(),
+    ).joinToString("|")
 
     companion object {
         fun decode(value: String?): AppShortcut? {
             if (value.isNullOrBlank()) return null
-            val packageName = value.substringBefore('|').trim()
+            val parts = value.split('|')
+            val packageName = parts[0].trim()
             if (packageName.isEmpty()) return null
-            return AppShortcut(packageName, value.substringAfter('|', packageName).trim().ifEmpty { packageName })
+            fun color(i: Int): Int? = parts.getOrNull(i)?.trim()?.takeIf { it.isNotEmpty() }?.toLongOrNull(16)?.toInt()
+            return AppShortcut(
+                packageName = packageName,
+                label = parts.getOrNull(1)?.trim()?.ifEmpty { null } ?: packageName,
+                background = color(2),
+                text = color(3),
+            )
         }
     }
 }

@@ -13,6 +13,10 @@ Approved 2026-12-15.
   (178), voice (the mic action; the assistant logo is replaced by a microphone), volume rocker
   (+ repeats, middle = mute, − repeats), two app buttons. CH+/CH− and the keyboard are left out;
   their spots stay empty. No Play/Pause (the real remote has none).
+- **Changes after the preview**: the body is darker and fills the whole screen (no margins); the
+  keys are as large as the space below the pill allows, centred. App buttons take their app icon's
+  colours (most common colour = background, a clearly different readable colour = text), fetched
+  from the app's Play Store page (og:image) when chosen; Settings can override both colours.
 - **App buttons**: chosen in Settings from the TV's apps, listed over ADB with
   `cmd package query-activities --brief ... LEANBACK_LAUNCHER` (falling back to `pm list packages -3`);
   names are guessed from the package and can be renamed. Launch goes through the remote protocol's

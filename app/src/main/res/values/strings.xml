@@ -21,6 +21,9 @@
     <string name="settings_right_app">Right app</string>
     <string name="settings_choose_app">Choose</string>
     <string name="settings_app_name">Name on the button</string>
+    <string name="settings_app_background">Button colour</string>
+    <string name="settings_app_text">Text colour</string>
+    <string name="settings_color_from_icon">From icon</string>
     <string name="settings_apps_hint">The app list comes from the TV over network debugging (port 5555). Android only gives package names there, so the names are guesses; rename a button if it reads wrong.</string>
     <string name="app_picker_title">Apps on the TV</string>
     <string name="app_picker_loading">Reading the TV\'s apps…</string>

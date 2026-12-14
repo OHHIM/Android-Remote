@@ -1,6 +1,16 @@
 package com.androidremote.app.ui.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +40,9 @@ import com.androidremote.app.R
 import com.androidremote.app.data.AppShortcut
 import com.androidremote.app.data.RemoteSkin
 import com.androidremote.app.data.Settings
+import com.androidremote.app.tv.AppColors
 import com.androidremote.app.tv.TvApp
+import com.androidremote.app.tv.readableTextColor
 import com.androidremote.app.tv.describe
 import com.androidremote.app.ui.theme.Tokens
 
@@ -40,6 +52,7 @@ fun SkinSettings(
     settings: Settings,
     onSettingsChange: ((Settings) -> Settings) -> Unit,
     loadApps: suspend () -> List<TvApp>,
+    fetchColors: suspend (packageName: String) -> AppColors?,
 ) {
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -61,10 +74,10 @@ fun SkinSettings(
     }
     if (settings.skin != RemoteSkin.Tcl) return
 
-    AppSlotSetting(stringResource(R.string.settings_left_app), settings.leftApp, loadApps) { app ->
+    AppSlotSetting(stringResource(R.string.settings_left_app), settings.leftApp, loadApps, fetchColors) { app ->
         onSettingsChange { it.copy(leftApp = app) }
     }
-    AppSlotSetting(stringResource(R.string.settings_right_app), settings.rightApp, loadApps) { app ->
+    AppSlotSetting(stringResource(R.string.settings_right_app), settings.rightApp, loadApps, fetchColors) { app ->
         onSettingsChange { it.copy(rightApp = app) }
     }
     Text(stringResource(R.string.settings_apps_hint), style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary)
@@ -76,10 +89,33 @@ private val RemoteSkin.label: Int
         RemoteSkin.Tcl -> R.string.skin_tcl
     }
 
-/** One app button: which app (chosen from the TV's list) and the name shown on it. */
+/**
+ * One app button: which app (chosen from the TV's list), the name shown on it and its colours.
+ * Colours left on "From icon" are filled in from the app's Play Store icon.
+ */
 @Composable
-private fun AppSlotSetting(title: String, app: AppShortcut?, loadApps: suspend () -> List<TvApp>, onChange: (AppShortcut?) -> Unit) {
+private fun AppSlotSetting(
+    title: String,
+    app: AppShortcut?,
+    loadApps: suspend () -> List<TvApp>,
+    fetchColors: suspend (String) -> AppColors?,
+    onChange: (AppShortcut?) -> Unit,
+) {
     var picking by remember { mutableStateOf(false) }
+    val latestApp by rememberUpdatedState(app)
+    val latestOnChange by rememberUpdatedState(onChange)
+    // Fetch the icon colours once per app while they are on "From icon".
+    var fetchedFor by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(app?.packageName, app?.background == null) {
+        val current = app ?: return@LaunchedEffect
+        if (current.background != null || fetchedFor == current.packageName) return@LaunchedEffect
+        fetchedFor = current.packageName
+        val colors = fetchColors(current.packageName) ?: return@LaunchedEffect
+        val now = latestApp
+        if (now != null && now.packageName == current.packageName && now.background == null) {
+            latestOnChange(now.copy(background = colors.background, text = now.text ?: colors.text))
+        }
+    }
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -101,6 +137,20 @@ private fun AppSlotSetting(title: String, app: AppShortcut?, loadApps: suspend (
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            ColorChoice(
+                title = stringResource(R.string.settings_app_background),
+                selected = app.background,
+                onChoose = { color ->
+                    // "From icon" clears both, so the icon's text colour comes back too.
+                    fetchedFor = null
+                    onChange(if (color == null) app.copy(background = null, text = null) else app.copy(background = color))
+                },
+            )
+            ColorChoice(
+                title = stringResource(R.string.settings_app_text),
+                selected = app.text,
+                onChoose = { color -> onChange(app.copy(text = color ?: app.background?.let(::readableTextColor))) },
+            )
         }
     }
     if (picking) {
@@ -112,6 +162,30 @@ private fun AppSlotSetting(title: String, app: AppShortcut?, loadApps: suspend (
             },
             onDismiss = { picking = false },
         )
+    }
+}
+
+/** A row of colour swatches with a "From icon" choice (null) first. */
+@Composable
+private fun ColorChoice(title: String, selected: Int?, onChoose: (Int?) -> Unit) {
+    Text(title, style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary, modifier = Modifier.padding(top = 8.dp))
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TextButton(onClick = { onChoose(null) }) { Text(stringResource(R.string.settings_color_from_icon)) }
+        for (color in Tokens.Tcl.AppColorChoices) {
+            val chosen = selected == color
+            Box(
+                Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(Color(color))
+                    .border(if (chosen) 3.dp else 1.dp, if (chosen) Tokens.Accent else Tokens.TextSecondary, CircleShape)
+                    .clickable { onChoose(color) },
+            )
+        }
     }
 }
 

@@ -389,14 +389,9 @@ object Tokens {
         /** Width of the remote body. */
         const val BodyWidth = 545f
 
-        /** Height the keys need inside the body (to just below the app strip). */
-        const val ContentHeight = 1440f
-
-        /** Largest share of the screen width the body may take. */
-        const val MaxWidthShare = 0.9f
-
-        /** Rounding of the body's top corners. */
-        const val BodyCorner = 72f
+        /** Top and height of the part of the body the keys use (power key to app strip, with a margin). */
+        const val ContentTop = 40f
+        const val ContentHeight = 1350f
 
         /** Rounding of the keys. */
         const val KeyCorner = 26f
@@ -404,26 +399,23 @@ object Tokens {
         /** How far the shadow under each key reaches below it. */
         const val KeyShadow = 6f
 
-        /** Screen colour around the remote. */
-        val ScreenBackground = Color(0xFF151517)
-
-        /** Remote body: lighter at the top, darker lower down, like the photo's lighting. */
-        val BodyTop = Color(0xFF4A4A4F)
-        val BodyBottom = Color(0xFF3B3A3F)
+        /** Remote body, which fills the whole screen: lighter at the top, darker lower down. */
+        val BodyTop = Color(0xFF2B2B2F)
+        val BodyBottom = Color(0xFF1F1F23)
 
         /** Thin edge around the body. */
-        val BodyEdge = Color(0xFF2A2A2E)
+        val BodyEdge = Color(0xFF151518)
 
         /** Dark keys (power, settings, D-pad, assistant, volume): top and bottom of their gradient. */
-        val DarkKeyTop = Color(0xFF30353D)
-        val DarkKeyBottom = Color(0xFF262B32)
+        val DarkKeyTop = Color(0xFF1B1F25)
+        val DarkKeyBottom = Color(0xFF14171C)
 
         /** Light grey keys (home, menu, back, input): top and bottom of their gradient. */
-        val LightKeyTop = Color(0xFF6B6C72)
-        val LightKeyBottom = Color(0xFF5C5D63)
+        val LightKeyTop = Color(0xFF55565C)
+        val LightKeyBottom = Color(0xFF47484E)
 
         /** Shadow drawn under every key. */
-        val KeyShadowColor = Color(0xFF13181C)
+        val KeyShadowColor = Color(0xFF08090B)
 
         /** Icons on dark keys, and the D-pad's arrows and "OK". */
         val DarkKeyIcon = Color(0xFFE0E4ED)
@@ -474,8 +466,14 @@ object Tokens {
         const val LedY = 256f
         const val LedRadius = 6f
 
-        /** Gap between the device pill bar and the top of the body, in dp. */
+        /** Gap between the device pill and the keys, in dp. */
         val TopGap: Dp = 12.dp
+
+        /** Colours offered for the app buttons in Settings (background and text). */
+        val AppColorChoices = listOf(
+            0xFF000000, 0xFFFFFFFF, 0xFFE50914, 0xFFFF0033, 0xFF7B5BF5, 0xFF1A73E8,
+            0xFF00A8E1, 0xFF1DB954, 0xFFF5A623, 0xFFFFC107, 0xFF5F6368, 0xFF0F1A2B,
+        ).map { it.toInt() }
     }
 
     /** Alpha of the reference screenshot overlay (debug builds). */

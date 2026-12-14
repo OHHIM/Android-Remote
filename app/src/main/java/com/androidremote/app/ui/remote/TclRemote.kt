@@ -50,6 +50,7 @@ import com.androidremote.app.R
 import com.androidremote.app.RemoteUiState
 import com.androidremote.app.data.AppShortcut
 import com.androidremote.app.tv.KeyCodes
+import com.androidremote.app.tv.readableTextColor
 import com.androidremote.app.ui.icons.Icons
 import com.androidremote.app.ui.theme.RefRect
 import com.androidremote.app.ui.theme.Tokens
@@ -78,8 +79,13 @@ fun TclRemote(
     message: String?,
 ) {
     val scale = com.androidremote.app.ui.theme.LocalRefScale.current
-    Box(Modifier.fillMaxSize().background(Tcl.ScreenBackground)) {
-        // Device pill and its dropdown, centred above the remote.
+    // The remote's body is the whole screen.
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(Tcl.BodyTop, Tcl.BodyBottom))),
+    ) {
+        // Device pill and its dropdown, centred at the top.
         val pillWidth = scale.dp(Tokens.DropdownButton.right - Tokens.DevicePill.left)
         val pillTop = statusBar + 8.dp
         Box(Modifier.offset(x = (width - pillWidth) / 2, y = pillTop)) {
@@ -87,23 +93,22 @@ fun TclRemote(
             deviceMenu()
         }
 
-        // The body fills the rest of the screen and runs off the bottom, like the photo.
-        val bodyTop = pillTop + scale.dp(Tokens.DevicePill.height) + Tcl.TopGap
-        val unit = min(width * Tcl.MaxWidthShare / Tcl.BodyWidth, (height - bodyTop - navBar) / Tcl.ContentHeight)
-        val bodyWidth = unit * Tcl.BodyWidth
-        val bodyShape = RoundedCornerShape(topStart = unit * Tcl.BodyCorner, topEnd = unit * Tcl.BodyCorner)
+        // The keys, as large as the space below the pill allows, centred in it.
+        val keysTop = pillTop + scale.dp(Tokens.DevicePill.height) + Tcl.TopGap
+        val space = height - keysTop - navBar
+        val unit = min(width / Tcl.BodyWidth, space / Tcl.ContentHeight)
         Box(
             Modifier
-                .offset(x = (width - bodyWidth) / 2, y = bodyTop)
-                .size(bodyWidth, height - bodyTop + unit * Tcl.BodyCorner)
-                .clip(bodyShape)
-                .background(Brush.verticalGradient(listOf(Tcl.BodyTop, Tcl.BodyBottom)))
-                .border(1.dp, Tcl.BodyEdge, bodyShape),
+                .offset(
+                    x = (width - unit * Tcl.BodyWidth) / 2,
+                    y = keysTop + (space - unit * Tcl.ContentHeight) / 2 - unit * Tcl.ContentTop,
+                )
+                .size(unit * Tcl.BodyWidth, unit * (Tcl.ContentTop + Tcl.ContentHeight)),
         ) {
             TclBody(unit, state, onButton, onDpad, onApp)
         }
 
-        StatusMessage(text = message, modifier = Modifier.align(Alignment.TopCenter).offset(y = bodyTop + unit * 20f))
+        StatusMessage(text = message, modifier = Modifier.align(Alignment.TopCenter).offset(y = keysTop))
     }
 }
 
@@ -384,7 +389,11 @@ private fun TclAppStrip(unit: Dp, left: AppShortcut?, right: AppShortcut?, onApp
             AppHalf(
                 label = app?.label ?: stringResource(R.string.tcl_choose_app),
                 chosen = app != null,
-                fill = if (slot == AppSlot.Left) Tcl.StripLeft else Tcl.StripRight,
+                // The app's colours (from its icon, or chosen in Settings), else the strip's own.
+                fill = app?.background?.let { Color(it) } ?: if (slot == AppSlot.Left) Tcl.StripLeft else Tcl.StripRight,
+                textColor = app?.text?.let { Color(it) }
+                    ?: app?.background?.let { Color(readableTextColor(it)) }
+                    ?: Tcl.StripText,
                 textSize = with(density) { (unit * Tcl.StripTextSize).toSp() },
                 onTap = { onApp(slot) },
                 modifier = Modifier.offset(x = halfWidth * i).size(halfWidth, unit * Tcl.AppStrip.height),
@@ -398,6 +407,7 @@ private fun AppHalf(
     label: String,
     chosen: Boolean,
     fill: Color,
+    textColor: Color,
     textSize: androidx.compose.ui.unit.TextUnit,
     onTap: () -> Unit,
     modifier: Modifier,
@@ -428,7 +438,7 @@ private fun AppHalf(
     ) {
         Text(
             label,
-            color = Tcl.StripText.copy(alpha = if (chosen) 1f else 0.55f),
+            color = textColor.copy(alpha = if (chosen) 1f else 0.55f),
             fontSize = textSize,
             fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1,
