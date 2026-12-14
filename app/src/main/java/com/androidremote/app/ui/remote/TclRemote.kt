@@ -132,6 +132,11 @@ private fun BoxScope.TclBody(
         drawCircle(Tcl.Led, radius = (unit * Tcl.LedRadius).toPx(), center = Offset((unit * Tcl.LedX).toPx(), (unit * Tcl.LedY).toPx()))
     }
 
+    // The D-pad takes touches across the whole rectangle around its cross, and that rectangle
+    // covers Home, Menu, Back and Input. Compose gives a touch to the top-most sibling only, so
+    // the D-pad must be laid down before those four keys, or it swallows their presses.
+    TclDpad(unit, onDpad)
+
     TclKey(Icons.HomeOutline, stringResource(R.string.cd_home), light = true, unit = unit,
         onPress = { onButton(ButtonAction.Key(KeyCodes.HOME), it) }, modifier = Modifier.at(Tcl.Home))
     TclKey(Icons.Menu, stringResource(R.string.cd_menu), light = true, unit = unit,
@@ -140,8 +145,6 @@ private fun BoxScope.TclBody(
         onPress = { onButton(ButtonAction.Key(KeyCodes.BACK), it) }, modifier = Modifier.at(Tcl.Back))
     TclKey(Icons.Input, stringResource(R.string.cd_input), light = true, unit = unit,
         onPress = { onButton(ButtonAction.Key(KeyCodes.TV_INPUT), it) }, modifier = Modifier.at(Tcl.Input))
-
-    TclDpad(unit, onDpad)
 
     TclKey(Icons.Mic, stringResource(R.string.cd_mic), light = false, unit = unit,
         iconTint = if (state.micActive) Tcl.PowerIcon else Tcl.DarkKeyIcon,
