@@ -18,3 +18,7 @@ val Context.updater: com.androidremote.app.update.Updater
 /** The process-wide [com.androidremote.app.live.LiveSession]. */
 val Context.liveSession: com.androidremote.app.live.LiveSession
     get() = (applicationContext as RemoteApp).container.live
+
+/** The process-wide [TvSettingsOpener] (the gear button). */
+val Context.tvSettings: TvSettingsOpener
+    get() = (applicationContext as RemoteApp).container.tvSettings

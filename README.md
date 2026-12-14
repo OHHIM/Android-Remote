@@ -85,7 +85,11 @@ disconnect, power state the TV reports, and key sent.
 | Home, Mute | key press | |
 | Play/Pause | play or pause (KEYCODE_MEDIA_PLAY_PAUSE) | |
 | Power | power toggle, or wake | |
-| Gear (top left) | opens the TV's settings (KEYCODE_SETTINGS) | |
+| Gear (top left) | opens the TV's settings | |
+
+The gear opens the TV's settings over ADB (`am start -a android.settings.SETTINGS`) when network
+debugging is on, because many TVs ignore KEYCODE_SETTINGS sent through the remote protocol; without
+ADB it sends KEYCODE_SETTINGS (176). The connection log (debug builds) records which one ran.
 
 The two bottom rows are three equal columns each. The mic button was replaced by Play/Pause;
 its hold-to-talk code is still there (see `ButtonAction.Mic` in `RemoteScreen.kt` to add it

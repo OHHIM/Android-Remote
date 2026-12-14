@@ -71,6 +71,9 @@ sealed interface ButtonAction {
     /** Closes the app. Not on the remote by default (Settings took its place); add a button with it to bring it back. */
     data object Close : ButtonAction
 
+    /** Opens the TV's settings (over ADB when it can, else KEYCODE_SETTINGS; see TvSettingsOpener). */
+    data object TvSettings : ButtonAction
+
     /** Opens this app's Settings (reachable from the device dropdown; not on the remote by default). */
     data object Settings : ButtonAction
 
@@ -111,7 +114,7 @@ data class RemoteButtonSpec(
 val RemoteButtons: List<RemoteButtonSpec> = listOf(
     RemoteButtonSpec(
         icon = Icons.Settings, label = R.string.cd_tv_settings, bounds = Tokens.SettingsButton, anchor = Anchor.Top,
-        action = ButtonAction.Key(KeyCodes.SETTINGS), iconSize = Tokens.IconSettings, style = Tokens.TopButtonStyle,
+        action = ButtonAction.TvSettings, iconSize = Tokens.IconSettings, style = Tokens.TopButtonStyle,
     ),
     RemoteButtonSpec(
         icon = Icons.Power, label = R.string.cd_power, bounds = Tokens.PowerButton, anchor = Anchor.Top,

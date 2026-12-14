@@ -24,6 +24,7 @@ import com.androidremote.app.R
 import com.androidremote.app.RemoteController
 import com.androidremote.app.tv.KeyCodes
 import com.androidremote.app.live.LiveSession
+import com.androidremote.app.tvSettings
 import com.androidremote.app.ui.devices.DevicePicker
 import com.androidremote.app.ui.pairing.PairingDialog
 import com.androidremote.app.ui.pairing.PairingTarget
@@ -105,6 +106,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                 screen = Screen.Settings
             }
             ButtonAction.Power -> if (event == PressEvent.Tap) controller.power()
+            ButtonAction.TvSettings -> if (event == PressEvent.Tap) context.tvSettings.open()
             ButtonAction.Mic -> when (event) {
                 PressEvent.Down -> {
                     val granted = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
