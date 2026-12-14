@@ -11,6 +11,7 @@ import com.androidremote.app.tv.PairingClient
 import com.androidremote.app.tv.RemoteClient
 import com.androidremote.app.ui.theme.Tokens
 import com.androidremote.app.live.LiveSession
+import com.androidremote.app.tv.AppColorFiller
 import com.androidremote.app.tv.PlayIconColors
 import com.androidremote.app.tv.TvApps
 import com.androidremote.app.tv.adb.AdbKey
@@ -58,8 +59,13 @@ class AppContainer(context: Context) {
 
     val tvApps = TvApps(controller, tvShell)
 
-    /** App button colours from an app's Play Store icon (TCL skin). */
-    val playIconColors = PlayIconColors(logcatTrace(controller.log::add))
+    /** Gives TCL-skin app buttons their app icon's colours from the Play Store. */
+    val appColors = AppColorFiller(
+        scope = scope,
+        settings = controller.state.map { it.settings },
+        source = PlayIconColors(logcatTrace(controller.log::add)),
+        save = controller::updateSettings,
+    )
 
     val live = LiveSession(
         context = context.applicationContext,

@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,7 +39,7 @@ import com.androidremote.app.R
 import com.androidremote.app.data.AppShortcut
 import com.androidremote.app.data.RemoteSkin
 import com.androidremote.app.data.Settings
-import com.androidremote.app.tv.AppColors
+import com.androidremote.app.tv.ColorStatus
 import com.androidremote.app.tv.TvApp
 import com.androidremote.app.tv.readableTextColor
 import com.androidremote.app.tv.describe
@@ -52,7 +51,8 @@ fun SkinSettings(
     settings: Settings,
     onSettingsChange: ((Settings) -> Settings) -> Unit,
     loadApps: suspend () -> List<TvApp>,
-    fetchColors: suspend (packageName: String) -> AppColors?,
+    colorStatus: Map<String, ColorStatus>,
+    retryColors: (packageName: String) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -74,10 +74,10 @@ fun SkinSettings(
     }
     if (settings.skin != RemoteSkin.Tcl) return
 
-    AppSlotSetting(stringResource(R.string.settings_left_app), settings.leftApp, loadApps, fetchColors) { app ->
+    AppSlotSetting(stringResource(R.string.settings_left_app), settings.leftApp, loadApps, colorStatus, retryColors) { app ->
         onSettingsChange { it.copy(leftApp = app) }
     }
-    AppSlotSetting(stringResource(R.string.settings_right_app), settings.rightApp, loadApps, fetchColors) { app ->
+    AppSlotSetting(stringResource(R.string.settings_right_app), settings.rightApp, loadApps, colorStatus, retryColors) { app ->
         onSettingsChange { it.copy(rightApp = app) }
     }
     Text(stringResource(R.string.settings_apps_hint), style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary)
@@ -98,24 +98,11 @@ private fun AppSlotSetting(
     title: String,
     app: AppShortcut?,
     loadApps: suspend () -> List<TvApp>,
-    fetchColors: suspend (String) -> AppColors?,
+    colorStatus: Map<String, ColorStatus>,
+    retryColors: (String) -> Unit,
     onChange: (AppShortcut?) -> Unit,
 ) {
     var picking by remember { mutableStateOf(false) }
-    val latestApp by rememberUpdatedState(app)
-    val latestOnChange by rememberUpdatedState(onChange)
-    // Fetch the icon colours once per app while they are on "From icon".
-    var fetchedFor by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(app?.packageName, app?.background == null) {
-        val current = app ?: return@LaunchedEffect
-        if (current.background != null || fetchedFor == current.packageName) return@LaunchedEffect
-        fetchedFor = current.packageName
-        val colors = fetchColors(current.packageName) ?: return@LaunchedEffect
-        val now = latestApp
-        if (now != null && now.packageName == current.packageName && now.background == null) {
-            latestOnChange(now.copy(background = colors.background, text = now.text ?: colors.text))
-        }
-    }
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -137,13 +124,28 @@ private fun AppSlotSetting(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (app.background == null) {
+                val status = when (colorStatus[app.packageName]) {
+                    ColorStatus.Loading -> R.string.settings_color_loading
+                    ColorStatus.NotOnStore -> R.string.settings_color_not_on_store
+                    ColorStatus.Failed -> R.string.settings_color_failed
+                    null -> null
+                }
+                status?.let {
+                    Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = Tokens.TextSecondary, modifier = Modifier.padding(top = 8.dp))
+                }
+            }
             ColorChoice(
                 title = stringResource(R.string.settings_app_background),
                 selected = app.background,
                 onChoose = { color ->
                     // "From icon" clears both, so the icon's text colour comes back too.
-                    fetchedFor = null
-                    onChange(if (color == null) app.copy(background = null, text = null) else app.copy(background = color))
+                    if (color == null) {
+                        onChange(app.copy(background = null, text = null))
+                        retryColors(app.packageName)
+                    } else {
+                        onChange(app.copy(background = color))
+                    }
                 },
             )
             ColorChoice(

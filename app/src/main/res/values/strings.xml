@@ -24,6 +24,9 @@
     <string name="settings_app_background">Button colour</string>
     <string name="settings_app_text">Text colour</string>
     <string name="settings_color_from_icon">From icon</string>
+    <string name="settings_color_loading">Getting the icon colours from the Play Store…</string>
+    <string name="settings_color_not_on_store">This app isn\'t on the Play Store, so the button keeps the default colours.</string>
+    <string name="settings_color_failed">Couldn\'t get the icon colours. Tap From icon to try again.</string>
     <string name="settings_apps_hint">The app list comes from the TV over network debugging (port 5555). Android only gives package names there, so the names are guesses; rename a button if it reads wrong.</string>
     <string name="app_picker_title">Apps on the TV</string>
     <string name="app_picker_loading">Reading the TV\'s apps…</string>

@@ -27,6 +27,6 @@ val Context.tvSettings: TvSettingsOpener
 val Context.tvApps: com.androidremote.app.tv.TvApps
     get() = (applicationContext as RemoteApp).container.tvApps
 
-/** The process-wide [com.androidremote.app.tv.PlayIconColors] (TCL skin app button colours). */
-val Context.playIconColors: com.androidremote.app.tv.PlayIconColors
-    get() = (applicationContext as RemoteApp).container.playIconColors
+/** The process-wide [com.androidremote.app.tv.AppColorFiller] (TCL skin app button colours). */
+val Context.appColors: com.androidremote.app.tv.AppColorFiller
+    get() = (applicationContext as RemoteApp).container.appColors
