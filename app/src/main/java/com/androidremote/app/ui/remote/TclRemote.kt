@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.androidremote.app.R
+import com.androidremote.app.RemoteUiState
 import com.androidremote.app.data.AppShortcut
 import com.androidremote.app.tv.KeyCodes
 import com.androidremote.app.ui.icons.Icons
