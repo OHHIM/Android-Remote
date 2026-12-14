@@ -22,3 +22,7 @@ val Context.liveSession: com.androidremote.app.live.LiveSession
 /** The process-wide [TvSettingsOpener] (the gear button). */
 val Context.tvSettings: TvSettingsOpener
     get() = (applicationContext as RemoteApp).container.tvSettings
+
+/** The process-wide [com.androidremote.app.tv.TvApps] (the TCL skin's app list). */
+val Context.tvApps: com.androidremote.app.tv.TvApps
+    get() = (applicationContext as RemoteApp).container.tvApps

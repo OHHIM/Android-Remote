@@ -90,6 +90,30 @@ enum class PowerOffKey(val keyCode: Int) {
 /** How strong the vibration on a button press is. */
 enum class HapticStrength { Light, Medium, Strong }
 
+/** Which remote the main screen shows. */
+enum class RemoteSkin {
+    /** The Google TV app's remote (the original layout). */
+    GoogleTv,
+
+    /** A copy of the TCL TV's own remote. */
+    Tcl,
+}
+
+/** One of the TCL skin's two app buttons: the app's package on the TV and the name on the button. */
+data class AppShortcut(val packageName: String, val label: String) {
+    /** Stored as "package|label"; a label cannot hold "|" or a new line. */
+    fun encode(): String = packageName + "|" + label.replace("|", " ").replace("\n", " ")
+
+    companion object {
+        fun decode(value: String?): AppShortcut? {
+            if (value.isNullOrBlank()) return null
+            val packageName = value.substringBefore('|').trim()
+            if (packageName.isEmpty()) return null
+            return AppShortcut(packageName, value.substringAfter('|', packageName).trim().ifEmpty { packageName })
+        }
+    }
+}
+
 /** How the buttons are reached when live view fills the screen in landscape. */
 enum class FullScreenButtons {
     /** Back, Home, Play/Pause and volume in a grid beside the picture. */
@@ -120,6 +144,12 @@ data class Settings(
     val liveView: Boolean = false,
     /** How the buttons are reached in full-screen live view (landscape). */
     val fullScreenButtons: FullScreenButtons = FullScreenButtons.Side,
+    /** Which remote the main screen shows. */
+    val skin: RemoteSkin = RemoteSkin.GoogleTv,
+    /** TCL skin: the app the left app button opens, if chosen. */
+    val leftApp: AppShortcut? = null,
+    /** TCL skin: the app the right app button opens, if chosen. */
+    val rightApp: AppShortcut? = null,
 )
 
 data class StoredData(
@@ -178,6 +208,9 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
             prefs[AUTO_UPDATE] = settings.autoUpdate
             prefs[LIVE_VIEW] = settings.liveView
             prefs[FULL_SCREEN_BUTTONS] = settings.fullScreenButtons.name
+            prefs[SKIN] = settings.skin.name
+            prefs[LEFT_APP] = settings.leftApp?.encode().orEmpty()
+            prefs[RIGHT_APP] = settings.rightApp?.encode().orEmpty()
         }
     }
 
@@ -206,6 +239,9 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         liveView = this[LIVE_VIEW] ?: defaults.liveView,
         fullScreenButtons = FullScreenButtons.entries.firstOrNull { it.name == this[FULL_SCREEN_BUTTONS] }
             ?: defaults.fullScreenButtons,
+        skin = RemoteSkin.entries.firstOrNull { it.name == this[SKIN] } ?: defaults.skin,
+        leftApp = AppShortcut.decode(this[LEFT_APP]),
+        rightApp = AppShortcut.decode(this[RIGHT_APP]),
     )
 
     private fun encodeDevices(devices: List<PairedDevice>): String = JSONArray().apply {
@@ -257,5 +293,8 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         val AUTO_UPDATE = booleanPreferencesKey("auto_update")
         val LIVE_VIEW = booleanPreferencesKey("live_view")
         val FULL_SCREEN_BUTTONS = stringPreferencesKey("full_screen_buttons")
+        val SKIN = stringPreferencesKey("skin")
+        val LEFT_APP = stringPreferencesKey("left_app")
+        val RIGHT_APP = stringPreferencesKey("right_app")
     }
 }

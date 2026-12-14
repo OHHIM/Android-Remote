@@ -3,6 +3,7 @@ package com.androidremote.app.tv
 import android.net.Network
 import android.os.SystemClock
 import com.androidremote.app.proto.RemoteMessage
+import com.androidremote.app.proto.remoteAppLinkLaunchRequest
 import com.androidremote.app.proto.remoteKeyInject
 import com.androidremote.app.proto.remoteMessage
 import com.androidremote.app.proto.remoteVoiceBegin
@@ -120,6 +121,16 @@ class RemoteClient(private val certManager: CertManager) {
     )
 
     /**
+     * Opens an app on the TV through an app link. A bare package name becomes
+     * "market://launch?id=<package>", which opens that app (as androidtvremote2 does).
+     */
+    fun launchApp(appLinkOrPackage: String): Boolean = send(
+        remoteMessage {
+            remoteAppLinkLaunchRequest = remoteAppLinkLaunchRequest { appLink = appLinkFor(appLinkOrPackage) }
+        },
+    )
+
+    /**
      * Opens voice search on the TV and streams [recorder] to it while [isHeld] returns true,
      * for at most [maxMs].
      *
@@ -193,3 +204,8 @@ class RemoteClient(private val certManager: CertManager) {
         private const val VOICE_SESSION_TIMEOUT_MS = 2_000L
     }
 }
+
+/** An app link for [appLinkOrPackage]: a link with a scheme is used as is, a package name becomes a market launch link. */
+fun appLinkFor(appLinkOrPackage: String): String =
+    if (Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(appLinkOrPackage)) appLinkOrPackage
+    else "market://launch?id=$appLinkOrPackage"

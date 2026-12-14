@@ -97,6 +97,20 @@ back). The phone's volume keys control the TV
 while the app is open (can be turned off in Settings). The app's own Settings are in the
 device dropdown. Use the system back gesture to close the app.
 
+### Remote skins
+
+**Settings → Remote skin** switches the main screen between **Google TV** (the layout above) and
+**TCL remote**, a copy of the TCL TV's own remote (`docs/reference/tcl-remote.png`): power, TV
+settings, home, menu, a cross D-pad with OK, back, input (KEYCODE_TV_INPUT), voice (hold to talk,
+like the mic button), a volume rocker (+, mute, −) and two app buttons. CH+/CH− and the keyboard
+key are left out, and the assistant logo is a plain microphone.
+
+The two app buttons open any app on the TV: in Settings, **Choose** reads the TV's apps over
+network debugging and you pick one; the name on the button is guessed from the package and can be
+renamed. Pressing the button opens the app through the remote connection (an app link,
+`market://launch?id=<package>`, as androidtvremote2 does). The TCL skin's measurements and colours
+are in `Tokens.Tcl`.
+
 ### Live view (debug)
 
 With **Settings → Live view (debug)** on, turn the phone sideways and the TV's screen fills the

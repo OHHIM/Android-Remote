@@ -378,6 +378,106 @@ object Tokens {
     /** "Buttons that fade": how long the fade in or out takes, in milliseconds. */
     const val FullScreenFadeMs = 200
 
+    // ---- TCL skin ----------------------------------------------------------------------------
+
+    /**
+     * The TCL skin: a copy of the TCL TV's own remote (docs/reference/tcl-remote.png). Sizes are in
+     * "remote units": pixels of that photo, measured from the remote body's top-left corner. The
+     * body is 545 units wide and is scaled to fit the screen (see [Tcl.ContentHeight]).
+     */
+    object Tcl {
+        /** Width of the remote body. */
+        const val BodyWidth = 545f
+
+        /** Height the keys need inside the body (to just below the app strip). */
+        const val ContentHeight = 1440f
+
+        /** Largest share of the screen width the body may take. */
+        const val MaxWidthShare = 0.9f
+
+        /** Rounding of the body's top corners. */
+        const val BodyCorner = 72f
+
+        /** Rounding of the keys. */
+        const val KeyCorner = 26f
+
+        /** How far the shadow under each key reaches below it. */
+        const val KeyShadow = 6f
+
+        /** Screen colour around the remote. */
+        val ScreenBackground = Color(0xFF151517)
+
+        /** Remote body: lighter at the top, darker lower down, like the photo's lighting. */
+        val BodyTop = Color(0xFF4A4A4F)
+        val BodyBottom = Color(0xFF3B3A3F)
+
+        /** Thin edge around the body. */
+        val BodyEdge = Color(0xFF2A2A2E)
+
+        /** Dark keys (power, settings, D-pad, assistant, volume): top and bottom of their gradient. */
+        val DarkKeyTop = Color(0xFF30353D)
+        val DarkKeyBottom = Color(0xFF262B32)
+
+        /** Light grey keys (home, menu, back, input): top and bottom of their gradient. */
+        val LightKeyTop = Color(0xFF6B6C72)
+        val LightKeyBottom = Color(0xFF5C5D63)
+
+        /** Shadow drawn under every key. */
+        val KeyShadowColor = Color(0xFF13181C)
+
+        /** Icons on dark keys, and the D-pad's arrows and "OK". */
+        val DarkKeyIcon = Color(0xFFE0E4ED)
+
+        /** Icons on light keys. */
+        val LightKeyIcon = Color(0xFFEDF0F3)
+
+        /** The power symbol. */
+        val PowerIcon = Color(0xFFD8465A)
+
+        /** The small indicator light under the top keys. */
+        val Led = Color(0xFF2C2B25)
+
+        /** App strip: left and right halves, and the app names on them. */
+        val StripLeft = Color(0xFFEDEBE7)
+        val StripRight = Color(0xFFDEDCD8)
+        val StripText = Color(0xFF2A2A2E)
+
+        /** Pressed overlay on any TCL key. */
+        val Pressed = Color.White.copy(alpha = 0.10f)
+
+        /** Key icon size and the D-pad arrow size. */
+        const val IconSize = 56f
+        const val ArrowSize = 26f
+
+        /** "OK" text size on the D-pad, and app name size on the strip. */
+        const val OkTextSize = 44f
+        const val StripTextSize = 40f
+
+        /** Key bounds in remote units (left, top, width, height). */
+        val Power = RefRect(45f, 88f, 129f, 127f)
+        val Settings = RefRect(374f, 88f, 127f, 127f)
+        val Home = RefRect(47f, 300f, 125f, 125f)
+        val Menu = RefRect(377f, 300f, 123f, 125f)
+        val Back = RefRect(47f, 630f, 125f, 123f)
+        val Input = RefRect(377f, 630f, 123f, 123f)
+        val Assistant = RefRect(45f, 840f, 129f, 127f)
+        val Volume = RefRect(212f, 840f, 126f, 292f)
+        val AppStrip = RefRect(47f, 1222f, 453f, 121f)
+
+        /** The cross D-pad: its vertical and horizontal bars and the OK key in the middle. */
+        val DpadVertical = RefRect(212f, 300f, 126f, 453f)
+        val DpadHorizontal = RefRect(45f, 463f, 455f, 127f)
+        val DpadOk = RefRect(215f, 465f, 120f, 122f)
+
+        /** Centre and radius of the indicator light. */
+        const val LedX = 274f
+        const val LedY = 256f
+        const val LedRadius = 6f
+
+        /** Gap between the device pill bar and the top of the body, in dp. */
+        val TopGap: Dp = 12.dp
+    }
+
     /** Alpha of the reference screenshot overlay (debug builds). */
     const val ReferenceOverlayAlpha = 0.5f
 }

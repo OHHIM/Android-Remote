@@ -11,6 +11,7 @@ import com.androidremote.app.tv.PairingClient
 import com.androidremote.app.tv.RemoteClient
 import com.androidremote.app.ui.theme.Tokens
 import com.androidremote.app.live.LiveSession
+import com.androidremote.app.tv.TvApps
 import com.androidremote.app.tv.adb.AdbKey
 import com.androidremote.app.tv.adb.TvShell
 import com.androidremote.app.tv.logcatTrace
@@ -44,12 +45,17 @@ class AppContainer(context: Context) {
 
     val updater = Updater(context.applicationContext, scope, logcatTrace(controller.log::add))
 
+    /** One-off shell commands on the TV over ADB (gear button, the TCL skin's app list). */
+    private val tvShell = TvShell(AdbKey(), logcatTrace(controller.log::add))
+
     val tvSettings = TvSettingsOpener(
         scope = scope,
         controller = controller,
-        shell = TvShell(AdbKey(), logcatTrace(controller.log::add)),
+        shell = tvShell,
         trace = logcatTrace(controller.log::add),
     )
+
+    val tvApps = TvApps(controller, tvShell)
 
     val live = LiveSession(
         context = context.applicationContext,

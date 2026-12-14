@@ -321,6 +321,13 @@ class RemoteController(
         return sent
     }
 
+    /** Opens the app with [packageName] on the TV. */
+    fun launchApp(packageName: String): Boolean {
+        val sent = client.launchApp(packageName)
+        trace("Launch $packageName ${if (sent) "sent" else "not sent: no connection"}")
+        return sent
+    }
+
     // ---- Power and wake ------------------------------------------------------------------------
 
     /** Power button of the remote: runs [togglePowerOrWake] and shows its outcome as a status message. */

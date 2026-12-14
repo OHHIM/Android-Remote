@@ -52,6 +52,7 @@ import com.androidremote.app.LinkState
 import com.androidremote.app.R
 import com.androidremote.app.RemoteUiState
 import com.androidremote.app.data.FullScreenButtons
+import com.androidremote.app.data.RemoteSkin
 import com.androidremote.app.live.LiveSession
 import com.androidremote.app.live.LiveState
 import com.androidremote.app.tv.KeyCodes
@@ -173,6 +174,7 @@ fun RemoteScreen(
     liveState: LiveState = LiveState.Off,
     onLiveKey: (Int, KeyDirection) -> Unit = { _, _ -> },
     fullScreenButtons: FullScreenButtons = FullScreenButtons.Side,
+    onApp: (AppSlot) -> Unit = {},
 ) {
     BoxWithConstraints(modifier.fillMaxSize().background(Tokens.Background)) {
         // Landscape with live view on: the TV's picture fills the screen (see FullScreen.kt).
@@ -227,7 +229,21 @@ fun RemoteScreen(
                 )
             }
 
-            if (fullScreen) {
+            if (!fullScreen && state.settings.skin == RemoteSkin.Tcl) {
+                TclRemote(
+                    state = state,
+                    width = maxWidth,
+                    height = maxHeight,
+                    statusBar = statusBar,
+                    navBar = navBar,
+                    onButton = onButton,
+                    onDpad = onDpad,
+                    onApp = onApp,
+                    onOpenDevices = onOpenDevices,
+                    deviceMenu = deviceMenu,
+                    message = state.message?.let { stringResource(it.text) },
+                )
+            } else if (fullScreen) {
                 FullScreenControls(
                     layout = fullScreenLayout,
                     buttons = fullScreenButtons,
@@ -275,7 +291,7 @@ fun RemoteScreen(
 
 /** The device pill (TV icon + name) and the dropdown button next to it. Both open the device menu. */
 @Composable
-private fun DevicePill(state: RemoteUiState, onClick: () -> Unit) {
+internal fun DevicePill(state: RemoteUiState, onClick: () -> Unit) {
     val scale = LocalRefScale.current
     // Connecting shows the connected colours too, with a pulse on top.
     val active = state.link != LinkState.Disconnected
@@ -353,7 +369,7 @@ private fun pulseAlpha(): Float {
 
 /** A short message that fades in under the top row and out again. */
 @Composable
-private fun StatusMessage(text: String?, modifier: Modifier = Modifier) {
+internal fun StatusMessage(text: String?, modifier: Modifier = Modifier) {
     val scale = LocalRefScale.current
     Crossfade(targetState = text, modifier = modifier, label = "status message") { message ->
         if (message != null) {

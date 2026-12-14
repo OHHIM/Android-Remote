@@ -14,12 +14,16 @@ object KeyCodes {
     const val VOLUME_UP = 24
     const val VOLUME_DOWN = 25
     const val POWER = 26
+    const val MENU = 82
     const val SEARCH = 84
     const val MEDIA_PLAY_PAUSE = 85
     const val VOLUME_MUTE = 164
 
     /** Opens the TV's own settings. */
     const val SETTINGS = 176
+
+    /** Switches the TV's input (HDMI and so on). */
+    const val TV_INPUT = 178
 
     /** TV power toggle as sent by many TV remotes; some TVs handle it differently from [POWER]. */
     const val TV_POWER = 177
@@ -40,7 +44,9 @@ object KeyCodes {
             VOLUME_UP -> "VOLUME_UP"
             VOLUME_DOWN -> "VOLUME_DOWN"
             POWER -> "POWER"
+            MENU -> "MENU"
             SEARCH -> "SEARCH"
+            TV_INPUT -> "TV_INPUT"
             MEDIA_PLAY_PAUSE -> "MEDIA_PLAY_PAUSE"
             VOLUME_MUTE -> "VOLUME_MUTE"
             SETTINGS -> "SETTINGS"

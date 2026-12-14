@@ -24,7 +24,9 @@ import com.androidremote.app.R
 import com.androidremote.app.RemoteController
 import com.androidremote.app.tv.KeyCodes
 import com.androidremote.app.live.LiveSession
+import com.androidremote.app.tvApps
 import com.androidremote.app.tvSettings
+import com.androidremote.app.ui.remote.AppSlot
 import com.androidremote.app.ui.devices.DevicePicker
 import com.androidremote.app.ui.pairing.PairingDialog
 import com.androidremote.app.ui.pairing.PairingTarget
@@ -129,6 +131,10 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                 liveState = liveState,
                 onLiveKey = { key, direction -> controller.sendKey(key, direction) },
                 fullScreenButtons = state.settings.fullScreenButtons,
+                onApp = { slot ->
+                    val app = if (slot == AppSlot.Left) state.settings.leftApp else state.settings.rightApp
+                    if (app == null) controller.show(R.string.msg_choose_app) else controller.launchApp(app.packageName)
+                },
                 deviceMenu = {
                     DevicePicker(
                         expanded = menuOpen,
@@ -166,6 +172,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                 update = update,
                 onCheckForUpdates = { updater.check(installWhenReady = true) },
                 liveState = liveState,
+                loadApps = { context.tvApps.list(onApprovalNeeded = { controller.show(R.string.tv_settings_allow_debugging) }) },
                 log = log,
             )
         }

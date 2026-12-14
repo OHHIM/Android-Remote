@@ -9,7 +9,25 @@
     <!-- Button descriptions for screen readers -->
     <string name="cd_close">Close</string>
     <string name="cd_tv_settings">TV settings</string>
-    <string name="tv_settings_allow_debugging">To open the TV\'s settings, allow USB debugging on the TV. Use the D-pad to pick Allow.</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_input">Input</string>
+    <string name="tcl_choose_app">Choose app</string>
+    <string name="msg_choose_app">Choose this button\'s app in Settings → Remote skin.</string>
+    <string name="settings_skin_section">Remote skin</string>
+    <string name="settings_skin">Skin</string>
+    <string name="skin_google_tv">Google TV</string>
+    <string name="skin_tcl">TCL remote</string>
+    <string name="settings_left_app">Left app</string>
+    <string name="settings_right_app">Right app</string>
+    <string name="settings_choose_app">Choose</string>
+    <string name="settings_app_name">Name on the button</string>
+    <string name="settings_apps_hint">The app list comes from the TV over network debugging (port 5555). Android only gives package names there, so the names are guesses; rename a button if it reads wrong.</string>
+    <string name="app_picker_title">Apps on the TV</string>
+    <string name="app_picker_loading">Reading the TV\'s apps…</string>
+    <string name="app_picker_failed">Couldn\'t read the TV\'s apps: %1$s. Network debugging must be on.</string>
+    <string name="app_picker_empty">No apps found.</string>
+    <string name="app_picker_clear">No app</string>
+    <string name="tv_settings_allow_debugging">Allow USB debugging on the TV (use the D-pad to pick Allow), then try again.</string>
     <string name="cd_play_pause">Play or pause</string>
     <string name="cd_power">Power</string>
     <string name="cd_back">Back</string>
