@@ -40,7 +40,7 @@ class TvAppLauncher(
                     })
                 }
                 val output = result.getOrNull()
-                if (output != null && monkeyLaunched(output)) {
+                if (output != null && launched(output)) {
                     trace("Launch $packageName: opened over ADB ($category)")
                     return@launch
                 }
@@ -67,8 +67,18 @@ class TvAppLauncher(
 /** True for a plain Android package name, so it is safe to put in a shell command. */
 fun isPackageName(value: String): Boolean = Regex("""^[a-zA-Z][\w]*(\.[a-zA-Z_][\w]*)+$""").matches(value)
 
-/** Starts [packageName]'s launcher activity for [category] (works on old shells without `cmd package`). */
-fun launchCommand(packageName: String, category: String): String = "monkey -p $packageName -c $category 1"
+/**
+ * Starts [packageName]'s launcher activity for [category]. `am start` with the resolved activity
+ * is quick (it goes through the running system); `monkey` starts a whole Java program, which takes
+ * a second or more, so it is only the fallback for shells that can't resolve the activity.
+ */
+fun launchCommand(packageName: String, category: String): String =
+    "c=\$(cmd package resolve-activity --brief -a android.intent.action.MAIN -c $category $packageName | tail -n 1); " +
+        "case \"\$c\" in */*) am start -n \"\$c\" ;; *) monkey -p $packageName -c $category 1 ;; esac"
+
+/** Whether the launch command opened the app (through `am start` or `monkey`). */
+fun launched(output: String): Boolean =
+    (output.contains("Starting:") && !output.contains("Error")) || monkeyLaunched(output)
 
 /** Whether `monkey` started something: it reports one injected event, and no abort. */
 fun monkeyLaunched(output: String): Boolean =

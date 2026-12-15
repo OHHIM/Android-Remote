@@ -24,10 +24,18 @@ class TvAppLauncherTest {
     }
 
     @Test
-    fun `command starts the app's TV launcher entry`() {
-        assertEquals(
-            "monkey -p com.stremio.one -c android.intent.category.LEANBACK_LAUNCHER 1",
-            launchCommand("com.stremio.one", "android.intent.category.LEANBACK_LAUNCHER"),
-        )
+    fun `command starts the app's TV launcher entry, falling back to monkey`() {
+        val command = launchCommand("com.stremio.one", "android.intent.category.LEANBACK_LAUNCHER")
+        assertTrue(command.contains("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER com.stremio.one"))
+        assertTrue(command.contains("am start -n \"\$c\""))
+        assertTrue(command.contains("monkey -p com.stremio.one -c android.intent.category.LEANBACK_LAUNCHER 1"))
+    }
+
+    @Test
+    fun `am start output counts as launched`() {
+        assertTrue(launched("Starting: Intent { cmp=com.stremio.one/.MainActivity }"))
+        assertTrue(launched("Starting: Intent { cmp=com.x/.A }\nWarning: Activity not started, its current task has been brought to the front"))
+        assertFalse(launched("Starting: Intent { cmp=com.x/.A }\nError type 3\nError: Activity class {com.x/com.x.A} does not exist."))
+        assertTrue(launched("Events injected: 1"))
     }
 }
