@@ -213,7 +213,14 @@ fun SettingsScreen(
                     onSettingsChange { it.copy(referenceOverlay = on) }
                 }
             }
-            SectionTitle(stringResource(R.string.settings_connection_log))
+        }
+
+        // In every build: the log is how connection drops get explained.
+        var showLog by remember { mutableStateOf(false) }
+        TextButton(onClick = { showLog = !showLog }) {
+            Text(stringResource(if (showLog) R.string.settings_hide_log else R.string.settings_show_log))
+        }
+        if (showLog) {
             Card {
                 DebugReport(log.ifEmpty { listOf(stringResource(R.string.settings_connection_log_empty)) }.joinToString("\n"))
             }

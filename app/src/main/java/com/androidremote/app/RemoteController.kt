@@ -187,6 +187,7 @@ class RemoteController(
             launch {
                 networks.wifiNetworks().collect { wifi ->
                     if (wifi != network) {
+                        trace("Wi-Fi network changed ($network -> $wifi): reconnecting")
                         network = wifi
                         if (wifi != null) restartLink()
                     }
@@ -226,7 +227,10 @@ class RemoteController(
             )
         }
         if (old?.fingerprint != new?.fingerprint) sleep.onWanted()
-        if (old?.fingerprint != new?.fingerprint || old?.host != new?.host || old?.port != new?.port) restartLink()
+        if (old?.fingerprint != new?.fingerprint || old?.host != new?.host || old?.port != new?.port) {
+            if (old != null && new != null) trace("TV entry changed (${old.host}:${old.port} -> ${new.host}:${new.port}): reconnecting")
+            restartLink()
+        }
     }
 
     private fun onDiscovered(found: List<DiscoveredTv>) {
@@ -237,6 +241,7 @@ class RemoteController(
         for (tv in found) {
             val device = devices.firstOrNull { it.serviceName.isNotEmpty() && it.serviceName == tv.name } ?: continue
             if (device.host != tv.host || device.port != tv.port) {
+                trace("Search found ${tv.name} at ${tv.host}:${tv.port} (saved: ${device.host}:${device.port})")
                 scope.launch { store.update(device.copy(host = tv.host, port = tv.port)) }
             }
         }
