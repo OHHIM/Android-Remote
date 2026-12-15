@@ -109,8 +109,10 @@ The two app buttons open any app on the TV: in Settings, **Choose** reads the TV
 network debugging and you pick one; the name on the button is guessed from the package and can be
 renamed. Each button takes the colours of the app's icon, fetched from the app's Play Store page
 when you choose it (sideloaded apps keep the default colours), and Settings can override the
-button and text colours. Pressing the button opens the app through the remote connection (an app link,
-`market://launch?id=<package>`, as androidtvremote2 does). The TCL skin's measurements and colours
+button and text colours. Pressing the button opens the app over network debugging (`monkey -p <package> -c
+LEANBACK_LAUNCHER 1`, like the gear button), because some older TVs ignore the remote protocol's
+app link. Without network debugging it falls back to that app link (`market://launch?id=<package>`,
+as androidtvremote2 does). The TCL skin's measurements and colours
 are in `Tokens.Tcl`.
 
 ### Live view (debug)

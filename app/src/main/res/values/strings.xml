@@ -24,6 +24,7 @@
     <string name="settings_app_background">Button colour</string>
     <string name="settings_app_text">Text colour</string>
     <string name="settings_color_from_icon">From icon</string>
+    <string name="msg_app_not_launched">Couldn\'t open the app. Check the TV is connected and network debugging is on.</string>
     <string name="settings_color_loading">Getting the icon colours from the Play Store…</string>
     <string name="settings_color_not_on_store">This app isn\'t on the Play Store, so the button keeps the default colours.</string>
     <string name="settings_color_failed">Couldn\'t get the icon colours. Tap From icon to try again.</string>

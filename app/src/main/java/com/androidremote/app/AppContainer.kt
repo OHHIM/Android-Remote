@@ -59,6 +59,9 @@ class AppContainer(context: Context) {
 
     val tvApps = TvApps(controller, tvShell)
 
+    /** The TCL skin's app buttons. */
+    val tvAppLauncher = TvAppLauncher(scope, controller, tvShell, logcatTrace(controller.log::add))
+
     /** Gives TCL-skin app buttons their app icon's colours from the Play Store. */
     val appColors = AppColorFiller(
         scope = scope,

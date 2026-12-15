@@ -25,6 +25,7 @@ import com.androidremote.app.RemoteController
 import com.androidremote.app.tv.KeyCodes
 import com.androidremote.app.live.LiveSession
 import com.androidremote.app.appColors
+import com.androidremote.app.tvAppLauncher
 import com.androidremote.app.tvApps
 import com.androidremote.app.tvSettings
 import com.androidremote.app.ui.remote.AppSlot
@@ -135,7 +136,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                 fullScreenButtons = state.settings.fullScreenButtons,
                 onApp = { slot ->
                     val app = if (slot == AppSlot.Left) state.settings.leftApp else state.settings.rightApp
-                    if (app == null) controller.show(R.string.msg_choose_app) else controller.launchApp(app.packageName)
+                    if (app == null) controller.show(R.string.msg_choose_app) else context.tvAppLauncher.launch(app.packageName)
                 },
                 deviceMenu = {
                     DevicePicker(
