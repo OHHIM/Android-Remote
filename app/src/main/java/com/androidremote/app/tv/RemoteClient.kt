@@ -22,7 +22,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.ByteArrayInputStream
 import java.io.EOFException
+import java.io.SequenceInputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.net.SocketTimeoutException
 
 /**
  * Control connection to an Android TV (TLS, port 6466): handshake, ping replies, key
@@ -67,8 +72,10 @@ class RemoteClient(private val certManager: CertManager) {
         val current = Session(Channel(Channel.UNLIMITED), RemoteProtocol(ENABLE_IME))
         try {
             onSecured(CertManager.fingerprint(connection.serverCert))
-            // The TV pings every 5 s when idle. Silence for this long means the connection is
-            // dead (e.g. the TV went to deep standby), so give up instead of keeping a zombie.
+            // The TV pings every 5 s when idle, but some TVs stop pinging while their own settings
+            // are open, and reconnecting then closes those settings. So silence only ends the
+            // connection when the TV can't be reached at all (deep standby, off, gone from Wi-Fi).
+            // A connection that died while the TV stayed up fails on the next key press instead.
             connection.socket.soTimeout = IDLE_TIMEOUT_MS
             coroutineScope {
                 val writer = launch {
@@ -76,7 +83,16 @@ class RemoteClient(private val certManager: CertManager) {
                 }
                 session = current
                 try {
-                    connection.cancellableIo { readLoop(connection, current) }
+                    connection.cancellableIo {
+                        readLoop(connection, current) {
+                            val reachable = tcpReachable(host, port, network, PROBE_TIMEOUT_MS)
+                            trace(
+                                if (reachable) "TV quiet for ${IDLE_TIMEOUT_MS / 1000} s but still reachable: keeping the connection"
+                                else "TV quiet for ${IDLE_TIMEOUT_MS / 1000} s and unreachable: reconnecting",
+                            )
+                            reachable
+                        }
+                    }
                 } finally {
                     // Close first: it unblocks a writer stuck on a dead connection.
                     connection.close()
@@ -95,10 +111,21 @@ class RemoteClient(private val certManager: CertManager) {
         }
     }
 
-    /** Blocking: handles every message of the TV until the connection ends. */
-    private fun readLoop(connection: TlsConnection, current: Session): Nothing {
+    /**
+     * Blocking: handles every message of the TV until the connection ends. When the TV has been
+     * silent for [IDLE_TIMEOUT_MS] between messages, [stillThere] decides whether to keep waiting.
+     */
+    private fun readLoop(connection: TlsConnection, current: Session, stillThere: () -> Boolean): Nothing {
         while (true) {
-            val raw = Framing.read(connection.input) ?: throw EOFException("TV closed the connection")
+            // Only a timeout before a message starts is safe to wait through; one inside a message ends it.
+            val first = try {
+                connection.input.read()
+            } catch (e: SocketTimeoutException) {
+                if (stillThere()) continue else throw e
+            }
+            if (first < 0) throw EOFException("TV closed the connection")
+            val raw = Framing.read(SequenceInputStream(ByteArrayInputStream(byteArrayOf(first.toByte())), connection.input))
+                ?: throw EOFException("TV closed the connection")
             val msg = try {
                 RemoteMessage.parseFrom(raw)
             } catch (_: InvalidProtocolBufferException) {
@@ -201,6 +228,7 @@ class RemoteClient(private val certManager: CertManager) {
         private const val ENABLE_IME = false
 
         private const val IDLE_TIMEOUT_MS = 16_000
+        private const val PROBE_TIMEOUT_MS = 3_000
         private const val VOICE_SESSION_TIMEOUT_MS = 2_000L
     }
 }
@@ -209,3 +237,12 @@ class RemoteClient(private val certManager: CertManager) {
 fun appLinkFor(appLinkOrPackage: String): String =
     if (Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(appLinkOrPackage)) appLinkOrPackage
     else "market://launch?id=$appLinkOrPackage"
+
+/**
+ * Whether something accepts a TCP connection at [host]:[port] (on [network] when given) within
+ * [timeoutMs]. The connection is closed straight away. Blocking.
+ */
+fun tcpReachable(host: String, port: Int, network: Network?, timeoutMs: Int): Boolean =
+    runCatching {
+        (network?.socketFactory?.createSocket() ?: Socket()).use { it.connect(InetSocketAddress(host, port), timeoutMs) }
+    }.isSuccess
