@@ -112,7 +112,10 @@ when you choose it (sideloaded apps keep the default colours), and Settings can 
 button and text colours. Pressing the button opens the app over network debugging (`monkey -p <package> -c
 LEANBACK_LAUNCHER 1`, like the gear button), because some older TVs ignore the remote protocol's
 app link. Without network debugging it falls back to that app link (`market://launch?id=<package>`,
-as androidtvremote2 does). The TCL skin's measurements and colours
+as androidtvremote2 does). The keyboard key (where CH+ sits on the real
+remote) opens a box for typing with the phone's keyboard: Send types the text into the text box
+selected on the TV with `input text` over network debugging (printable ASCII only), and Delete and
+Enter press those keys on the TV. The TCL skin's measurements and colours
 are in `Tokens.Tcl`.
 
 ### Live view (debug)

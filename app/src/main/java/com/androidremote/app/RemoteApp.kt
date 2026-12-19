@@ -34,3 +34,7 @@ val Context.appColors: com.androidremote.app.tv.AppColorFiller
 /** The process-wide [TvAppLauncher] (TCL skin app buttons). */
 val Context.tvAppLauncher: TvAppLauncher
     get() = (applicationContext as RemoteApp).container.tvAppLauncher
+
+/** The process-wide [TvTyper] (TCL skin keyboard key). */
+val Context.tvTyper: TvTyper
+    get() = (applicationContext as RemoteApp).container.tvTyper

@@ -13,6 +13,9 @@ Approved 2026-12-15.
   (178), voice (the mic action; the assistant logo is replaced by a microphone), volume rocker
   (+ repeats, middle = mute, − repeats), two app buttons. CH+/CH− and the keyboard are left out;
   their spots stay empty. No Play/Pause (the real remote has none).
+- **Keyboard key** (added later, at the user's request): in the CH+ spot, right of volume +. It opens
+  a typing box; text goes to the TV with `input text` over ADB (the protocol's IME mode stays off
+  because it hides some TVs' own keyboard). Delete and Enter are keys 67 and 66.
 - **Changes after the preview**: the body is darker and fills the whole screen (no margins); the
   keys are as large as the space below the pill allows, centred. App buttons take their app icon's
   colours (most common colour = background, a clearly different readable colour = text), fetched

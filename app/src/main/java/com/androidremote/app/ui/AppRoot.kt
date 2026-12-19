@@ -27,6 +27,8 @@ import com.androidremote.app.live.LiveSession
 import com.androidremote.app.appColors
 import com.androidremote.app.tvAppLauncher
 import com.androidremote.app.tvApps
+import com.androidremote.app.ui.remote.TypeDialog
+import com.androidremote.app.tvTyper
 import com.androidremote.app.tvSettings
 import com.androidremote.app.ui.remote.AppSlot
 import com.androidremote.app.ui.devices.DevicePicker
@@ -57,6 +59,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
     var screen by rememberSaveable { mutableStateOf(Screen.Remote) }
     var menuOpen by remember { mutableStateOf(false) }
     var pairing by remember { mutableStateOf<PairingTarget?>(null) }
+    var typing by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val view = LocalView.current
 
@@ -138,6 +141,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                     val app = if (slot == AppSlot.Left) state.settings.leftApp else state.settings.rightApp
                     if (app == null) controller.show(R.string.msg_choose_app) else context.tvAppLauncher.launch(app.packageName)
                 },
+                onKeyboard = { typing = true },
                 deviceMenu = {
                     DevicePicker(
                         expanded = menuOpen,
@@ -183,6 +187,14 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
         }
     }
 
+    if (typing) {
+        TypeDialog(
+            onType = { context.tvTyper.type(it) },
+            onDelete = { controller.sendKey(KeyCodes.DEL) },
+            onEnter = { controller.sendKey(KeyCodes.ENTER) },
+            onClose = { typing = false },
+        )
+    }
     pairing?.let { target ->
         PairingDialog(target = target, controller = controller, onClose = { pairing = null })
     }

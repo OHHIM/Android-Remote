@@ -11,6 +11,16 @@
     <string name="cd_tv_settings">TV settings</string>
     <string name="cd_menu">Menu</string>
     <string name="cd_input">Input</string>
+    <string name="cd_keyboard">Keyboard</string>
+    <string name="type_title">Type on the TV</string>
+    <string name="type_hint">Text to send</string>
+    <string name="type_send">Send</string>
+    <string name="type_delete">Delete</string>
+    <string name="type_enter">Enter</string>
+    <string name="type_close">Close</string>
+    <string name="type_help">Select a text box on the TV first. Sent text is typed where the TV\'s cursor is.</string>
+    <string name="type_unsupported">Only English letters, numbers and common symbols can be typed (not emoji or accents).</string>
+    <string name="type_failed">Couldn\'t type on the TV. Check network debugging is on.</string>
     <string name="tcl_choose_app">Choose app</string>
     <string name="msg_choose_app">Choose this button\'s app in Settings → Remote skin.</string>
     <string name="settings_skin_section">Remote skin</string>

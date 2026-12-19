@@ -59,6 +59,9 @@ class AppContainer(context: Context) {
 
     val tvApps = TvApps(controller, tvShell)
 
+    /** The TCL skin's keyboard key. */
+    val tvTyper = TvTyper(controller, tvShell, logcatTrace(controller.log::add))
+
     /** The TCL skin's app buttons. */
     val tvAppLauncher = TvAppLauncher(scope, controller, tvShell, logcatTrace(controller.log::add))
 

@@ -74,6 +74,7 @@ fun TclRemote(
     onButton: (ButtonAction, PressEvent) -> Unit,
     onDpad: (DpadZone, PressEvent) -> Unit,
     onApp: (AppSlot) -> Unit,
+    onKeyboard: () -> Unit,
     onOpenDevices: () -> Unit,
     deviceMenu: @Composable () -> Unit,
     message: String?,
@@ -105,7 +106,7 @@ fun TclRemote(
                 )
                 .size(unit * Tcl.BodyWidth, unit * (Tcl.ContentTop + Tcl.ContentHeight)),
         ) {
-            TclBody(unit, state, onButton, onDpad, onApp)
+            TclBody(unit, state, onButton, onDpad, onApp, onKeyboard)
         }
 
         StatusMessage(text = message, modifier = Modifier.align(Alignment.TopCenter).offset(y = keysTop))
@@ -119,6 +120,7 @@ private fun BoxScope.TclBody(
     onButton: (ButtonAction, PressEvent) -> Unit,
     onDpad: (DpadZone, PressEvent) -> Unit,
     onApp: (AppSlot) -> Unit,
+    onKeyboard: () -> Unit,
 ) {
     fun Modifier.at(rect: RefRect) = offset(x = unit * rect.left, y = unit * rect.top).size(unit * rect.width, unit * rect.height)
 
@@ -151,6 +153,9 @@ private fun BoxScope.TclBody(
         onPress = { onButton(ButtonAction.Mic, it) }, modifier = Modifier.at(Tcl.Assistant))
 
     TclVolume(unit, onButton, Modifier.at(Tcl.Volume))
+
+    TclKey(Icons.Keyboard, stringResource(R.string.cd_keyboard), light = false, unit = unit,
+        onPress = { if (it == PressEvent.Tap) onKeyboard() }, modifier = Modifier.at(Tcl.Keyboard))
 
     TclAppStrip(unit, state.settings.leftApp, state.settings.rightApp, onApp, Modifier.at(Tcl.AppStrip))
 }

@@ -14,6 +14,8 @@ object KeyCodes {
     const val VOLUME_UP = 24
     const val VOLUME_DOWN = 25
     const val POWER = 26
+    const val ENTER = 66
+    const val DEL = 67
     const val MENU = 82
     const val SEARCH = 84
     const val MEDIA_PLAY_PAUSE = 85
