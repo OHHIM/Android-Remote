@@ -319,8 +319,16 @@ class RemoteController(
 
     // ---- Keys ----------------------------------------------------------------------------------
 
-    /** Sends a key to the TV. Returns false if there is no connection. */
+    /**
+     * Sends a key to the TV. Returns false if there is no connection, or if the TV reports it is
+     * off and the key is not a power key: any other key (even volume) wakes this TV back up.
+     */
     fun sendKey(keyCode: Int, direction: KeyDirection = KeyDirection.SHORT): Boolean {
+        if (client.state.value.isOn == false && !KeyCodes.allowedWhileOff(keyCode)) {
+            trace("Key ${KeyCodes.describe(keyCode)} $direction not sent: TV is off")
+            if (direction != KeyDirection.END_LONG) show(R.string.msg_tv_off)
+            return false
+        }
         val sent = client.sendKey(keyCode, direction)
         trace("Key ${KeyCodes.describe(keyCode)} $direction ${if (sent) "sent" else "not sent: no connection"}")
         return sent

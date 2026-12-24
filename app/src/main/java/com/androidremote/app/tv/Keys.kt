@@ -34,6 +34,9 @@ object KeyCodes {
     const val SLEEP = 223
 
     /** A readable name for the log, e.g. "26 POWER". */
+    /** Keys sent to a TV that reports it is off: only the power keys, as any other key wakes it. */
+    fun allowedWhileOff(keyCode: Int): Boolean = keyCode == POWER || keyCode == TV_POWER || keyCode == SLEEP
+
     fun describe(keyCode: Int): String {
         val name = when (keyCode) {
             HOME -> "HOME"

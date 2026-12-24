@@ -71,7 +71,8 @@ class MainActivity : ComponentActivity() {
     /** The TV key a phone volume key maps to, or null if the phone should handle the key itself. */
     private fun tvVolumeKey(keyCode: Int): Int? {
         val state = controller.state.value
-        if (!state.settings.volumeKeysControlTv || !state.tv.connected) return null
+        // A TV that is off would wake on a volume key, so the phone keeps its own volume then.
+        if (!state.settings.volumeKeysControlTv || !state.tv.connected || state.tv.isOn == false) return null
         return when (keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> KeyCodes.VOLUME_UP
             KeyEvent.KEYCODE_VOLUME_DOWN -> KeyCodes.VOLUME_DOWN

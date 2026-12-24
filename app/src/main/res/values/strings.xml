@@ -67,6 +67,7 @@
 
     <!-- Status messages -->
     <string name="msg_no_tv">Pair a TV first.</string>
+    <string name="msg_tv_off">The TV is off. Press Power to turn it on.</string>
     <string name="msg_no_mac">TV is not reachable. Set its MAC address in Settings to wake it.</string>
     <string name="msg_wake_failed">TV didn\'t wake. Check Networked standby is on.</string>
     <string name="msg_local_network_denied">Allow access to nearby devices so the remote can reach your TV.</string>
