@@ -243,6 +243,18 @@ fun appLinkFor(appLinkOrPackage: String): String =
  * [timeoutMs]. The connection is closed straight away. Blocking.
  */
 fun tcpReachable(host: String, port: Int, network: Network?, timeoutMs: Int): Boolean =
+    tcpReachable(host, port, timeoutMs, bind = { socket -> network?.bindSocket(socket) })
+
+/**
+ * [tcpReachable] with the Wi-Fi binding passed in. A refused bind (EPERM, when a VPN doesn't let
+ * apps go around it) falls back to the default route, as the main connection does; without that
+ * the check always failed on such phones and every quiet spell dropped a working connection.
+ */
+internal fun tcpReachable(host: String, port: Int, timeoutMs: Int, bind: (Socket) -> Unit): Boolean =
     runCatching {
-        (network?.socketFactory?.createSocket() ?: Socket()).use { it.connect(InetSocketAddress(host, port), timeoutMs) }
+        Socket().use { socket ->
+            // Quiet: the main connection already logged the refused bind once.
+            bindOrDefaultRoute(socket, bind = bind, trace = {})
+            socket.connect(InetSocketAddress(host, port), timeoutMs)
+        }
     }.isSuccess
