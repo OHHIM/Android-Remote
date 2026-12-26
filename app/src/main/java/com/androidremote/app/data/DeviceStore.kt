@@ -173,6 +173,8 @@ data class Settings(
     val rightApp: AppShortcut? = null,
     /** When the sleep timer turns the TV off (epoch ms), or 0 when no timer is set. */
     val sleepTimerAt: Long = 0L,
+    /** The command that opened the TV's own (TCL) settings menu last time, or "" to find it again. */
+    val tvMenuCommand: String = "",
 )
 
 data class StoredData(
@@ -235,6 +237,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
             prefs[LEFT_APP] = settings.leftApp?.encode().orEmpty()
             prefs[RIGHT_APP] = settings.rightApp?.encode().orEmpty()
             prefs[SLEEP_TIMER_AT] = settings.sleepTimerAt
+            prefs[TV_MENU_COMMAND] = settings.tvMenuCommand
         }
     }
 
@@ -267,6 +270,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         leftApp = AppShortcut.decode(this[LEFT_APP]),
         rightApp = AppShortcut.decode(this[RIGHT_APP]),
         sleepTimerAt = this[SLEEP_TIMER_AT] ?: defaults.sleepTimerAt,
+        tvMenuCommand = this[TV_MENU_COMMAND] ?: defaults.tvMenuCommand,
     )
 
     private fun encodeDevices(devices: List<PairedDevice>): String = JSONArray().apply {
@@ -322,5 +326,6 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         val LEFT_APP = stringPreferencesKey("left_app")
         val RIGHT_APP = stringPreferencesKey("right_app")
         val SLEEP_TIMER_AT = longPreferencesKey("sleep_timer_at")
+        val TV_MENU_COMMAND = stringPreferencesKey("tv_menu_command")
     }
 }
