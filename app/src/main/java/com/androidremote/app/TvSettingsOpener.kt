@@ -76,6 +76,8 @@ class TvSettingsOpener(
         const val SCREEN_COMMAND =
             "dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'; " +
                 "dumpsys activity activities | grep -E 'mResumedActivity|mFocusedActivity'; " +
-                "pm list packages | grep -i -E 'tcl|setting|union|picture|sound|menu'"
+                "pm list packages | grep -i -E 'tcl|setting|union|picture|sound|menu'; " +
+                // The screens of TCL's own TV settings app and the intents that open them.
+                "dumpsys package com.tcl.settings | grep -E 'com.tcl.settings/|Action:' | sed 's/^ *//' | sort -u"
     }
 }
