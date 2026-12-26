@@ -177,6 +177,7 @@ fun RemoteScreen(
     fullScreenButtons: FullScreenButtons = FullScreenButtons.Side,
     onApp: (AppSlot) -> Unit = {},
     onKeyboard: () -> Unit = {},
+    onSleep: () -> Unit = {},
 ) {
     BoxWithConstraints(modifier.fillMaxSize().background(Tokens.Background)) {
         // Landscape with live view on: the TV's picture fills the screen (see FullScreen.kt).
@@ -242,6 +243,7 @@ fun RemoteScreen(
                     onDpad = onDpad,
                     onApp = onApp,
                     onKeyboard = onKeyboard,
+                    onSleep = onSleep,
                     onOpenDevices = onOpenDevices,
                     deviceMenu = deviceMenu,
                     message = state.message?.let { stringResource(it.text) },

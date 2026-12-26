@@ -343,6 +343,36 @@ class RemoteController(
 
     // ---- Power and wake ------------------------------------------------------------------------
 
+    /**
+     * Turns the TV off if it is on, and never turns it on (unlike the Power button): for the sleep
+     * timer, which may fire with the app closed. Holds the connection while it runs.
+     * Returns false if the TV could not be reached.
+     */
+    suspend fun turnOff(reason: String): Boolean {
+        acquire()
+        try {
+            if (_state.first { it.loaded }.selected == null) return false
+            if (!awaitConnected(TURN_OFF_CONNECT_MS)) {
+                trace("$reason: TV not reachable, so it is already off or away")
+                return false
+            }
+            // The TV says whether it is on right after connecting.
+            withTimeoutOrNull(POWER_STATE_WAIT_MS) { client.state.first { it.isOn != null } }
+            if (client.state.value.isOn == false) {
+                trace("$reason: TV is already off")
+                return true
+            }
+            trace("$reason: turning the TV off")
+            sendKey(_state.value.settings.powerOffKey.keyCode)
+            sleep.onPowerKey(wasOn = true)
+            // Let the key leave before the connection is dropped.
+            delay(KEY_FLUSH_MS)
+            return true
+        } finally {
+            release()
+        }
+    }
+
     /** Power button of the remote: runs [togglePowerOrWake] and shows its outcome as a status message. */
     fun power() {
         if (powerJob?.isActive == true) return
@@ -522,6 +552,9 @@ class RemoteController(
 
         /** How long a power press waits for a connection attempt that is already running. */
         const val CONNECT_GRACE_MS = 1_500L
+        const val TURN_OFF_CONNECT_MS = 15_000L
+        const val POWER_STATE_WAIT_MS = 2_000L
+        const val KEY_FLUSH_MS = 800L
 
         /** After Wake-on-LAN: retry every second for up to 20 s. */
         const val WAKE_RETRY_MS = 1_000L

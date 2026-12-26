@@ -12,6 +12,16 @@
     <string name="cd_menu">Menu</string>
     <string name="cd_input">Input</string>
     <string name="cd_keyboard">Keyboard</string>
+    <string name="cd_sleep_timer">Sleep timer</string>
+    <string name="sleep_title">Sleep timer</string>
+    <string name="sleep_turn_off_in">Turn the TV off in</string>
+    <string name="sleep_hours">hours</string>
+    <string name="sleep_minutes">min</string>
+    <string name="sleep_start">Start</string>
+    <string name="sleep_now">Turn off now</string>
+    <string name="sleep_cancel">Cancel timer</string>
+    <string name="sleep_close">Close</string>
+    <string name="sleep_running">The TV turns off at %1$s.</string>
     <string name="type_title">Type on the TV</string>
     <string name="type_hint">Text to send</string>
     <string name="type_send">Send</string>

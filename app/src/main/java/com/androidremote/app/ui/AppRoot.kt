@@ -27,6 +27,10 @@ import com.androidremote.app.live.LiveSession
 import com.androidremote.app.appColors
 import com.androidremote.app.tvAppLauncher
 import com.androidremote.app.tvApps
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import com.androidremote.app.ui.remote.SleepDialog
+import com.androidremote.app.sleepTimer
 import com.androidremote.app.ui.remote.TypeDialog
 import com.androidremote.app.tvTyper
 import com.androidremote.app.tvSettings
@@ -60,6 +64,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
     var menuOpen by remember { mutableStateOf(false) }
     var pairing by remember { mutableStateOf<PairingTarget?>(null) }
     var typing by remember { mutableStateOf(false) }
+    var sleepMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val view = LocalView.current
 
@@ -147,6 +152,7 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                     if (app == null) controller.show(R.string.msg_choose_app) else context.tvAppLauncher.launch(app.packageName)
                 },
                 onKeyboard = { typing = true },
+                onSleep = { sleepMenu = true },
                 deviceMenu = {
                     DevicePicker(
                         expanded = menuOpen,
@@ -192,6 +198,16 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
         }
     }
 
+    if (sleepMenu) {
+        val sleepScope = rememberCoroutineScope()
+        SleepDialog(
+            timerAt = state.settings.sleepTimerAt,
+            onStart = { minutes -> context.sleepTimer.start(minutes); sleepMenu = false },
+            onNow = { sleepScope.launch { controller.turnOff("Sleep button") }; sleepMenu = false },
+            onCancel = { context.sleepTimer.cancel() },
+            onClose = { sleepMenu = false },
+        )
+    }
     if (typing) {
         TypeDialog(
             onType = { context.tvTyper.type(it) },

@@ -32,6 +32,11 @@ import kotlinx.coroutines.launch
 class AppContainer(context: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    /** Runs [block] in the app-wide scope (for broadcast receivers that outlive their call). */
+    fun launch(block: suspend () -> Unit) {
+        scope.launch { block() }
+    }
     private val certManager = CertManager()
     private val networks = NetworkMonitor(context)
 
@@ -58,6 +63,9 @@ class AppContainer(context: Context) {
     )
 
     val tvApps = TvApps(controller, tvShell)
+
+    /** The TCL skin's sleep timer. */
+    val sleepTimer = SleepTimer(context.applicationContext, controller, logcatTrace(controller.log::add))
 
     /** The TCL skin's keyboard key. */
     val tvTyper = TvTyper(controller, tvShell, logcatTrace(controller.log::add))

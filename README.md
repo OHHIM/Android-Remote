@@ -115,7 +115,9 @@ app link. Without network debugging it falls back to that app link (`market://la
 as androidtvremote2 does). The keyboard key (where CH+ sits on the real
 remote) opens a box for typing with the phone's keyboard: Send types the text into the text box
 selected on the TV with `input text` over network debugging (printable ASCII only), and Delete and
-Enter press those keys on the TV. The TCL skin's measurements and colours
+Enter press those keys on the TV. The moon key under the microphone opens the sleep timer:
+Android's number wheels set how long until the TV turns off (the phone keeps the timer as an alarm,
+so it works with the app closed, and it never turns a TV on), or "Turn off now". The TCL skin's measurements and colours
 are in `Tokens.Tcl`.
 
 ### Live view (debug)

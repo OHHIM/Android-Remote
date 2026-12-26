@@ -454,6 +454,8 @@ object Tokens {
         val Input = RefRect(377f, 630f, 123f, 123f)
         val Assistant = RefRect(45f, 840f, 129f, 127f)
         val Volume = RefRect(212f, 840f, 126f, 292f)
+        /** Sleep timer key: under the microphone, where the real remote has its keyboard key. */
+        val Sleep = RefRect(45f, 1005f, 129f, 127f)
         /** Keyboard key: where CH+ sits on the real remote, right of volume +. */
         val Keyboard = RefRect(377f, 840f, 123f, 127f)
         val AppStrip = RefRect(47f, 1222f, 453f, 121f)

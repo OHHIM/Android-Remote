@@ -38,3 +38,7 @@ val Context.tvAppLauncher: TvAppLauncher
 /** The process-wide [TvTyper] (TCL skin keyboard key). */
 val Context.tvTyper: TvTyper
     get() = (applicationContext as RemoteApp).container.tvTyper
+
+/** The process-wide [SleepTimer] (TCL skin sleep key). */
+val Context.sleepTimer: SleepTimer
+    get() = (applicationContext as RemoteApp).container.sleepTimer

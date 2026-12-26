@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.androidremote.app.tv.KeyCodes
@@ -170,6 +171,8 @@ data class Settings(
     val leftApp: AppShortcut? = null,
     /** TCL skin: the app the right app button opens, if chosen. */
     val rightApp: AppShortcut? = null,
+    /** When the sleep timer turns the TV off (epoch ms), or 0 when no timer is set. */
+    val sleepTimerAt: Long = 0L,
 )
 
 data class StoredData(
@@ -231,6 +234,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
             prefs[SKIN] = settings.skin.name
             prefs[LEFT_APP] = settings.leftApp?.encode().orEmpty()
             prefs[RIGHT_APP] = settings.rightApp?.encode().orEmpty()
+            prefs[SLEEP_TIMER_AT] = settings.sleepTimerAt
         }
     }
 
@@ -262,6 +266,7 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         skin = RemoteSkin.entries.firstOrNull { it.name == this[SKIN] } ?: defaults.skin,
         leftApp = AppShortcut.decode(this[LEFT_APP]),
         rightApp = AppShortcut.decode(this[RIGHT_APP]),
+        sleepTimerAt = this[SLEEP_TIMER_AT] ?: defaults.sleepTimerAt,
     )
 
     private fun encodeDevices(devices: List<PairedDevice>): String = JSONArray().apply {
@@ -316,5 +321,6 @@ class DeviceStore(context: Context, private val defaults: Settings = Settings())
         val SKIN = stringPreferencesKey("skin")
         val LEFT_APP = stringPreferencesKey("left_app")
         val RIGHT_APP = stringPreferencesKey("right_app")
+        val SLEEP_TIMER_AT = longPreferencesKey("sleep_timer_at")
     }
 }

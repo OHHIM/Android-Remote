@@ -75,6 +75,7 @@ fun TclRemote(
     onDpad: (DpadZone, PressEvent) -> Unit,
     onApp: (AppSlot) -> Unit,
     onKeyboard: () -> Unit,
+    onSleep: () -> Unit,
     onOpenDevices: () -> Unit,
     deviceMenu: @Composable () -> Unit,
     message: String?,
@@ -106,7 +107,7 @@ fun TclRemote(
                 )
                 .size(unit * Tcl.BodyWidth, unit * (Tcl.ContentTop + Tcl.ContentHeight)),
         ) {
-            TclBody(unit, state, onButton, onDpad, onApp, onKeyboard)
+            TclBody(unit, state, onButton, onDpad, onApp, onKeyboard, onSleep)
         }
 
         StatusMessage(text = message, modifier = Modifier.align(Alignment.TopCenter).offset(y = keysTop))
@@ -121,6 +122,7 @@ private fun BoxScope.TclBody(
     onDpad: (DpadZone, PressEvent) -> Unit,
     onApp: (AppSlot) -> Unit,
     onKeyboard: () -> Unit,
+    onSleep: () -> Unit,
 ) {
     fun Modifier.at(rect: RefRect) = offset(x = unit * rect.left, y = unit * rect.top).size(unit * rect.width, unit * rect.height)
 
@@ -151,6 +153,10 @@ private fun BoxScope.TclBody(
     TclKey(Icons.Mic, stringResource(R.string.cd_mic), light = false, unit = unit,
         iconTint = if (state.micActive) Tcl.PowerIcon else Tcl.DarkKeyIcon,
         onPress = { onButton(ButtonAction.Mic, it) }, modifier = Modifier.at(Tcl.Assistant))
+
+    TclKey(Icons.Bedtime, stringResource(R.string.cd_sleep_timer), light = false, unit = unit,
+        iconTint = if (state.settings.sleepTimerAt > 0) Tcl.PowerIcon else Tcl.DarkKeyIcon,
+        onPress = { if (it == PressEvent.Tap) onSleep() }, modifier = Modifier.at(Tcl.Sleep))
 
     TclVolume(unit, onButton, Modifier.at(Tcl.Volume))
 
