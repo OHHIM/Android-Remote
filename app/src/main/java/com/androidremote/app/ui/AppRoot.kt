@@ -113,7 +113,12 @@ fun AppRoot(controller: RemoteController, updater: Updater, live: LiveSession, o
                 screen = Screen.Settings
             }
             ButtonAction.Power -> if (event == PressEvent.Tap) controller.power()
-            ButtonAction.TvSettings -> if (event == PressEvent.Tap) context.tvSettings.open()
+            ButtonAction.TvSettings -> when (event) {
+                PressEvent.Tap -> context.tvSettings.open()
+                // Hidden check: logs what the TV shows, to find its own picture/sound menu.
+                PressEvent.LongStart -> context.tvSettings.recordScreen()
+                else -> Unit
+            }
             ButtonAction.Mic -> when (event) {
                 PressEvent.Down -> {
                     val granted = context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED

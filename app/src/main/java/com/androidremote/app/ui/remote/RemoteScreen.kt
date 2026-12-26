@@ -116,6 +116,7 @@ val RemoteButtons: List<RemoteButtonSpec> = listOf(
     RemoteButtonSpec(
         icon = Icons.Settings, label = R.string.cd_tv_settings, bounds = Tokens.SettingsButton, anchor = Anchor.Top,
         action = ButtonAction.TvSettings, iconSize = Tokens.IconSettings, style = Tokens.TopButtonStyle,
+        hold = HoldBehavior.LongPress,
     ),
     RemoteButtonSpec(
         icon = Icons.Power, label = R.string.cd_power, bounds = Tokens.PowerButton, anchor = Anchor.Top,

@@ -126,7 +126,7 @@ private fun BoxScope.TclBody(
 
     TclKey(Icons.Power, stringResource(R.string.cd_power), light = false, iconTint = Tcl.PowerIcon, unit = unit,
         onPress = { onButton(ButtonAction.Power, it) }, modifier = Modifier.at(Tcl.Power))
-    TclKey(Icons.Settings, stringResource(R.string.cd_tv_settings), light = false, unit = unit,
+    TclKey(Icons.Settings, stringResource(R.string.cd_tv_settings), light = false, unit = unit, hold = HoldBehavior.LongPress,
         onPress = { onButton(ButtonAction.TvSettings, it) }, modifier = Modifier.at(Tcl.Settings))
 
     // Indicator light.

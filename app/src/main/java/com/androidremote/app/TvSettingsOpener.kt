@@ -48,7 +48,34 @@ class TvSettingsOpener(
         }
     }
 
+    /**
+     * Hidden check (hold the gear): writes to the connection log what the TV is showing and which
+     * settings apps it has. Opening the TV's own picture/sound menu with its remote first shows
+     * that menu's name, so the gear can be pointed at it. Read-only.
+     */
+    fun recordScreen() {
+        if (job?.isActive == true) return
+        val host = controller.state.value.selected?.host ?: return
+        job = scope.launch {
+            controller.show(R.string.msg_recording_screen)
+            val output = runCatching {
+                shell.run(host, controller.wifiNetwork(), SCREEN_COMMAND, onApprovalNeeded = {
+                    controller.show(R.string.tv_settings_allow_debugging)
+                })
+            }.getOrElse { "failed: ${it.describe()}" }
+            trace("TV screen check:")
+            output.lines().map(String::trim).filter(String::isNotEmpty).forEach { trace("  $it") }
+            controller.show(R.string.msg_screen_recorded)
+        }
+    }
+
     private companion object {
         const val COMMAND = "am start -a android.settings.SETTINGS"
+
+        /** What has focus on the TV (activities and overlay windows), and settings-like packages. */
+        const val SCREEN_COMMAND =
+            "dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'; " +
+                "dumpsys activity activities | grep -E 'mResumedActivity|mFocusedActivity'; " +
+                "pm list packages | grep -i -E 'tcl|setting|union|picture|sound|menu'"
     }
 }

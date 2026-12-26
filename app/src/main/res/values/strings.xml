@@ -67,6 +67,8 @@
 
     <!-- Status messages -->
     <string name="msg_no_tv">Pair a TV first.</string>
+    <string name="msg_recording_screen">Checking what the TV is showing…</string>
+    <string name="msg_screen_recorded">Done. It\'s in Settings → Show connection log.</string>
     <string name="msg_tv_off">The TV is off. Press Power to turn it on.</string>
     <string name="msg_no_mac">TV is not reachable. Set its MAC address in Settings to wake it.</string>
     <string name="msg_wake_failed">TV didn\'t wake. Check Networked standby is on.</string>
