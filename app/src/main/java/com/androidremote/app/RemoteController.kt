@@ -11,6 +11,7 @@ import com.androidremote.app.tv.CertSubject
 import com.androidremote.app.tv.Diagnostics
 import com.androidremote.app.tv.DiscoveredTv
 import com.androidremote.app.tv.Discovery
+import com.androidremote.app.tv.FoundTv
 import com.androidremote.app.tv.KeyCodes
 import com.androidremote.app.tv.KeyDirection
 import com.androidremote.app.tv.NetworkMonitor
@@ -18,6 +19,7 @@ import com.androidremote.app.tv.PairingClient
 import com.androidremote.app.tv.PairingSession
 import com.androidremote.app.tv.RemoteClient
 import com.androidremote.app.tv.Trace
+import com.androidremote.app.tv.TvScanner
 import com.androidremote.app.tv.TvState
 import com.androidremote.app.tv.VoiceRecorder
 import com.androidremote.app.tv.WakeOnLan
@@ -122,6 +124,7 @@ class RemoteController(
     private val discovery: Discovery,
     private val networks: NetworkMonitor,
     private val diagnostics: Diagnostics,
+    private val certManager: CertManager,
 ) {
     private val _state = MutableStateFlow(RemoteUiState())
     val state: StateFlow<RemoteUiState> = _state.asStateFlow()
@@ -136,7 +139,10 @@ class RemoteController(
     /** How many callers currently want the TV connection kept alive. */
     private var holders = 0
     private var network: Network? = null
-    private var allDiscovered: List<DiscoveredTv> = emptyList()
+    private val _announced = MutableStateFlow<List<DiscoveredTv>>(emptyList())
+
+    /** Every TV announcing itself on the network, paired ones included (for the pairing search). */
+    val announced: StateFlow<List<DiscoveredTv>> = _announced.asStateFlow()
 
     private var linkJob: Job? = null
     private var watchJob: Job? = null
@@ -203,7 +209,7 @@ class RemoteController(
         trace("Remote no longer in use: disconnecting")
         watchJob?.cancel()
         micHeld = false
-        allDiscovered = emptyList()
+        _announced.value = emptyList()
         _state.update { it.copy(discovered = emptyList()) }
         restartLink()
     }
@@ -223,7 +229,7 @@ class RemoteController(
                 devices = data.devices,
                 selected = new,
                 settings = data.settings,
-                discovered = unpaired(allDiscovered, data.devices),
+                discovered = unpaired(_announced.value, data.devices),
             )
         }
         if (old?.fingerprint != new?.fingerprint) sleep.onWanted()
@@ -234,7 +240,7 @@ class RemoteController(
     }
 
     private fun onDiscovered(found: List<DiscoveredTv>) {
-        allDiscovered = found
+        _announced.value = found
         val devices = _state.value.devices
         _state.update { it.copy(discovered = unpaired(found, devices)) }
         // Follow paired TVs whose IP address changed (DHCP).
@@ -482,6 +488,9 @@ class RemoteController(
      */
     suspend fun startPairing(host: String, trace: Trace = {}): PairingSession =
         pairing.start(host, network ?: networks.currentWifi()) { line -> this.trace(line); trace(line) }
+
+    /** Looks for TVs on the phone's Wi-Fi by trying every address; takes about five seconds. */
+    suspend fun scanForTvs(): List<FoundTv> = TvScanner(certManager, networks, trace).scan()
 
     /** Probes every layer between this phone and the TV at [host] and returns a text report (debug builds). */
     suspend fun diagnose(host: String): String = diagnostics.run(host, network ?: networks.currentWifi())

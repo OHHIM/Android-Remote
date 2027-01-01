@@ -8,6 +8,7 @@ import android.net.NetworkRequest
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import java.net.Inet4Address
 
 /**
  * Tracks the Wi-Fi network. Sockets are bound to it so TV traffic never leaves over mobile
@@ -34,6 +35,10 @@ class NetworkMonitor(context: Context) {
         if (active != null && isWifi(active)) return active
         return connectivity.allNetworks.lastOrNull(::isWifi)
     }
+
+    /** The phone's own IPv4 address on [network], or null. */
+    fun wifiAddress(network: Network?): Inet4Address? =
+        network?.let(connectivity::getLinkProperties)?.linkAddresses?.firstNotNullOfOrNull { it.address as? Inet4Address }
 
     /** One line per network the phone is on, for [Diagnostics]: transports (a VPN shows up here), interface and addresses. */
     @Suppress("DEPRECATION") // allNetworks: fine for a one-off report.

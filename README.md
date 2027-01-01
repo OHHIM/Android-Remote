@@ -40,7 +40,7 @@ failure report.
 1. Phone and TV must be on the same Wi-Fi. On Android 17 and newer, allow the "nearby
    devices" prompt, or the app cannot reach the TV.
 2. The device menu opens by itself. Pick your TV under **Found on Wi-Fi**, or **Pair new**
-   and type the TV's IP address.
+   to search the whole Wi-Fi network for it. Typing the TV's IP address is only a last resort.
 3. The TV shows a 6-character code. Type it in. Done: the pill turns green.
 
 The app reconnects by itself afterwards. Pairing again is only needed if the TV is reset.
@@ -184,7 +184,7 @@ app/src/main/java/com/androidremote/app/
   ui/icons/Icons.kt      hand-copied Material Symbols
   tv/                    protocol: Framing, Tls, CertManager, CertSubject, PairingClient,
                          PairingSecret, RemoteClient, RemoteProtocol, Keys, Voice,
-                         WakeOnLan, Discovery, NetworkMonitor
+                         WakeOnLan, Discovery, TvScanner, NetworkMonitor
   data/DeviceStore.kt    paired TVs and settings (DataStore)
 app/src/main/proto/      polo.proto (pairing), remotemessage.proto (control)
 ```

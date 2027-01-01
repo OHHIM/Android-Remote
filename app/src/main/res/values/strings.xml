@@ -86,6 +86,12 @@
 
     <!-- Pairing -->
     <string name="pair_title">Pair TV</string>
+    <string name="pair_searching">Searching your Wi-Fi for TVs…</string>
+    <string name="pair_search_pick">Tap your TV. It will then show a code to type in here.</string>
+    <string name="pair_search_none">No TV found. Check that it is on and on the same Wi-Fi as this phone, then search again.</string>
+    <string name="pair_search_unnamed">Android TV</string>
+    <string name="pair_search_again">Search again</string>
+    <string name="pair_type_address">Type the IP address instead</string>
     <string name="pair_address_hint">Enter the TV\'s IP address. You find it on the TV under Settings → Network &amp; Internet.</string>
     <string name="pair_address_label">IP address</string>
     <string name="pair_connect">Connect</string>

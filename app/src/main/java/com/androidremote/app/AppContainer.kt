@@ -48,6 +48,7 @@ class AppContainer(context: Context) {
         discovery = Discovery(context),
         networks = networks,
         diagnostics = Diagnostics(context, certManager, networks),
+        certManager = certManager,
     )
 
     val updater = Updater(context.applicationContext, scope, logcatTrace(controller.log::add))
